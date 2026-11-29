@@ -848,6 +848,53 @@ test("landing headline lines fit their column at every width", async ({ page }) 
   }
 });
 
+test("name screen (TV tuning): the h1 is the name once; the pointer detunes nearby slices and they spring back; a tap re-tunes", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveAccessibleName(site.name);
+  expect(await h1.evaluate((el) => el.textContent), "the name once in the heading").toBe(site.name);
+  await expect(page.locator(".tv-slice")).toHaveCount(7);
+  const stage = page.locator(".tv-stage");
+  await expect(stage).toHaveAttribute("data-tuned", "true");
+  await page.waitForTimeout(1200);
+
+  const shifts = () => page.locator(".tv-slice").evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).getPropertyValue("--tv-dx")) || 0));
+  const box = (await page.locator(".tv-name").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5, { steps: 6 });
+  await expect.poll(async () => Math.max(...(await shifts()).map(Math.abs)), { message: "nearby slices shear" }).toBeGreaterThan(5);
+  await page.mouse.move(5, 5, { steps: 4 });
+  await expect.poll(async () => Math.max(...(await shifts()).map(Math.abs)), { message: "they spring back" }).toBe(0);
+
+  // A tap re-tunes: the tuned mark drops for a frame and comes back.
+  const seen = await page.evaluate(async () => {
+    const stage = document.querySelector(".tv-stage")!;
+    const values: (string | null)[] = [];
+    const observer = new MutationObserver(() => values.push(stage.getAttribute("data-tuned")));
+    observer.observe(stage, { attributes: true, attributeFilter: ["data-tuned"] });
+    document.querySelector(".tv-name")!.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerType: "touch" }));
+    await new Promise((r) => setTimeout(r, 300));
+    observer.disconnect();
+    return values;
+  });
+  expect(seen, "re-tuned").toEqual([null, "true"]);
+  expect(errors, "console errors").toEqual([]);
+});
+
+test("name screen (TV tuning): with reduced motion the name is simply shown, nothing animates, and the pointer does nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const home = page.locator("#home");
+  await expect(page.locator(".tv-slice-text").first()).toHaveCSS("opacity", "1");
+  const box = (await page.locator(".tv-name").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 4 });
+  await page.waitForTimeout(300);
+  expect(await page.locator(".tv-slice").evaluateAll((els) => els.every((el) => !(Number(getComputedStyle(el).getPropertyValue("--tv-dx")) || 0)))).toBe(true);
+  expect(await home.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName !== "load-fade").length)).toBe(0);
+});
+
 test("Let's Build: Email Me is a plain email link", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#contact").getByRole("link", { name: "Email Me" })).toHaveAttribute(
@@ -951,7 +998,7 @@ test("loading screen: plays on the first home visit with the real counts, preloa
   expect(errors, "console errors").toEqual([]);
 });
 
-test("loading screen: data and Access Granted first, then the NP logo alone (not the name), centred and enlarged; about 6 seconds, clears on its own, then the name decodes into place", async ({ context }) => {
+test("loading screen: data and Access Granted first, then the NP logo alone (not the name), centred and enlarged; about 6 seconds, clears on its own, then the name tunes in", async ({ context }) => {
   const page = await freshPage(context, "no-preference");
   await page.goto("/", { waitUntil: "commit" });
   await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
@@ -981,7 +1028,9 @@ test("loading screen: data and Access Granted first, then the NP logo alone (not
   expect(box.x + box.width, "fits the screen").toBeLessThanOrEqual(1440);
   await expect(page.locator("html")).toHaveAttribute("data-intro", "done", { timeout: 6000 });
   await expect(page.locator("[data-intro-overlay]")).toBeHidden();
-  await expect(page.locator("#home-name span[aria-hidden]")).toHaveText(site.name, { timeout: 3000 });
+  // Then the name tunes in: every scanline slice locks to 0.
+  await expect(page.locator(".tv-stage")).toHaveAttribute("data-tuned", "true", { timeout: 3000 });
+  await expect.poll(() => page.locator(".tv-slice-text").evaluateAll((els) => els.map((el) => getComputedStyle(el).translate)), { timeout: 3000 }).toEqual(Array(7).fill("0px"));
 });
 
 test("loading screen: never shows with reduced motion", async ({ context }) => {

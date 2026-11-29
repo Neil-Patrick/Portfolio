@@ -253,7 +253,12 @@ One angular set: dark-filled shapes with a teal outline and a very soft neon glo
 A full screen, centred: a teal rule, "Let's Build Something" large, the lead, then Email Me (primary with glow), Copy Email, LinkedIn and the arrow to Contact. Then, on a hairline with a teal rule: "// End of Transmission", Open to Work, page and contact links, copyright and location.
 
 ### Name screen and Open to Work chip
-Home opens on a screen of its own holding only the name (`NameHero.tsx`): the page's h1, large (`--text-name`, sized to the page width) and centred, decoding in as the loader clears, with an Explore button down to the landing. Neil plans more for this section. The landing is the second screen; its headline decode and the projector's project-in wait until it is scrolled into view. Open to Work is a projected HUD chip on its own line under the two actions (`AvailabilityChip.tsx`, globals.css "Open to Work chip"):
+Home opens on a screen of its own holding only the name (`NameHero.tsx`, `NameTuner.tsx`, globals.css "TV tuning"): the page's h1, large (`--text-name`, sized to the page width) and centred. It picks up the loader's TV switch-off by tuning in like a channel:
+- **Tune-in:** the name is seven horizontal scanline slices that drift in from the side with a teal/magenta colour split and lock into place as the loader clears, while a faint interference band rolls past.
+- **Pointer:** it detunes the slices near it (they shear and split), and they spring back when it leaves. A tap re-tunes the whole name, and one slice glitches for a beat every few seconds.
+- **Heading:** the h1 holds the name once (transparent text that sets the size); the slices are decorative copies over it.
+- **Explore:** a channel-style button (`CH 01 | Explore ↓`) whose label flickers and gets a scan band on hover or focus.
+- **Reduced motion:** the name is simply shown. Neil plans more for this section. The landing is the second screen; its headline decode and the projector's project-in wait until it is scrolled into view. Open to Work is a projected HUD chip on its own line under the two actions (`AvailabilityChip.tsx`, globals.css "Open to Work chip"):
 - **Look:** a translucent teal plate with scanlines, a dashed ring round a pulsing dot, the notched edge.
 - **Link:** it goes to the "Let's Build" call to action.
 - **Hover, keyboard focus or a press:**
