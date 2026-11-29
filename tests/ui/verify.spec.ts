@@ -1636,3 +1636,61 @@ test("mouse pointers get the glowing cursors: the dart on the page, the pointing
     }
   }
 });
+
+test("About offers the CV: a real download once site.cv.href is set, a marked, non-interactive placeholder until then", async ({ page }) => {
+  await page.goto("/about");
+  if (site.cv.href) {
+    const link = page.getByRole("link", { name: /Download CV/ });
+    await expect(link).toHaveAttribute("href", site.cv.href);
+    await expect(link).toHaveAttribute("download", site.cv.fileName);
+  } else {
+    const placeholder = page.locator("[data-cv-placeholder]");
+    await expect(placeholder).toContainText("Download CV");
+    await expect(placeholder).toContainText("Coming Soon");
+    await expect(placeholder.locator("a, button, [tabindex]")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Download CV/ })).toHaveCount(0);
+  }
+});
+
+test("hover and keyboard focus look the same on chips; every inline link shares one style", async ({ page }) => {
+  await page.goto("/projects");
+  const accent = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-accent)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  const chip = page.locator("main a.btn-chip").first();
+  await chip.scrollIntoViewIfNeeded();
+  await chip.hover();
+  await expect.poll(() => chip.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(accent);
+  await page.mouse.move(0, 0);
+  await chip.focus();
+  // Programmatic focus after keyboard use counts as :focus-visible.
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect.poll(() => chip.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(accent);
+
+  await page.goto("/credentials");
+  const styles = await page.locator("a.link-inline").evaluateAll((links) =>
+    links.map((el) => {
+      const s = getComputedStyle(el);
+      return `${s.color} ${s.textDecorationLine} ${s.textUnderlineOffset}`;
+    }),
+  );
+  expect(styles.length).toBeGreaterThan(1);
+  expect(new Set(styles).size).toBe(1);
+});
+
+test("with reduced motion, hovering a heading or the main button starts no animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about");
+  await page.locator("h1").first().hover();
+  expect(await page.locator("h1").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await page.goto("/contact");
+  const send = page.locator("button.btn-primary");
+  await send.hover();
+  expect(await send.evaluate((el) => getComputedStyle(el, "::before").transitionDuration)).toBe("0s");
+});

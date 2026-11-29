@@ -28,6 +28,7 @@ export function Icon({ icon: Glyph, className = "", ...props }: { icon: LucideIc
       size={ICON_SIZE}
       strokeWidth={1.75}
       aria-hidden
+      data-icon
       focusable={false}
       className={`shrink-0 ${className}`}
       {...props}

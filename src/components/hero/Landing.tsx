@@ -32,10 +32,10 @@ export function Landing() {
           </p>
 
           <div className="load-fade mt-8 flex flex-wrap gap-4" style={cssVars({ "--fade-delay": "600ms" })}>
-            <Magnetic className="inline-block">
+            <Magnetic className="glow-accent inline-block">
               <a
                 href="#contact"
-                className="hud-notch hud-scan relative inline-flex min-h-11 items-center gap-2 bg-accent px-6 py-2 hud-label text-base text-on-accent focus-visible:-outline-offset-4 focus-visible:outline-on-accent"
+                className="btn-primary hud-scan inline-flex min-h-11 items-center gap-2 px-6 py-2 hud-label text-base [--nudge:0_2px]"
                 style={cssVars({ "--scan-delay": "1000ms" })}
               >
                 {primaryCta}
@@ -44,7 +44,7 @@ export function Landing() {
             </Magnetic>
             <a
               href="#projects"
-              className="inline-flex min-h-11 items-center border border-line-strong px-6 py-2 hud-label text-base transition-colors hover:border-accent hover:text-accent"
+              className="btn-chip inline-flex min-h-11 items-center border border-line-strong px-6 py-2 hud-label text-base"
             >
               {secondaryCta}
             </a>

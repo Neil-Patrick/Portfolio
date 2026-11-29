@@ -26,7 +26,7 @@ export function GitHubAchievements() {
               <a href={ACHIEVEMENTS_URL} {...newTab} className="group grid w-44 justify-items-center gap-3 text-center">
                 <RingNode image={achievement.image} alt={`${achievement.name} achievement badge`} code={achievement.code} className="size-20" />
                 <span>
-                  <span className="block font-display text-xl font-semibold tracking-wide uppercase transition-colors group-hover:text-accent">
+                  <span className="block font-display text-xl font-semibold tracking-wide uppercase transition-colors group-hover:text-accent group-focus-visible:text-accent">
                     {achievement.name}
                     {achievement.tier > 1 && <span className="text-ink-muted"> x{achievement.tier}</span>}
                   </span>

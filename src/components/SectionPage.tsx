@@ -40,10 +40,13 @@ export function SectionPage({ section, children, after }: SectionPageProps) {
 export function SectionHeader({ section }: { section: SiteSection }) {
   return (
     <header className="max-w-3xl">
-      <span aria-hidden className="mb-6 block h-0.5 w-12 bg-accent" />
-      <h1 className="mb-4 font-display text-display font-bold">
-        <DecodeText text={section.label} />
-      </h1>
+      {/* Hovering the title stretches its rule and flickers it once (hover-heading). */}
+      <div className="hover-heading w-fit">
+        <span aria-hidden data-rule className="mb-6 block h-0.5 w-12 bg-accent" />
+        <h1 className="mb-4 font-display text-display font-bold">
+          <DecodeText text={section.label} />
+        </h1>
+      </div>
       <p className="max-w-prose text-lg text-ink-muted">{section.detail}</p>
     </header>
   );

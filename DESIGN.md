@@ -193,9 +193,16 @@ Flat. Depth comes from the background's layers (signal dust, vignette), the Rais
 ## Components
 
 ### Buttons
-- **Primary:** a notched Signal Teal fill with On-Signal caps label and a soft Signal Glow (on a wrapper, since the notch clips shadows).
-- **Secondary:** a notched outline (Frame Line), caps label; border, edge and text turn teal on hover.
-- **Arrow link:** a notched 44px square with a teal arrow; fills teal on hover.
+- **Primary** (`btn-primary`): a notched Signal Teal fill with On-Signal caps label and a soft Signal Glow (on a `glow-accent` wrapper, since the notch clips shadows). On hover or focus a light band sweeps across once, the icon nudges and the glow brightens. Used for Work With Me, Email Me, Send Message and Download CV.
+- **Secondary and chips** (`btn-chip`): a notched outline (Frame Line), caps label; border, edge and text turn teal on hover and on keyboard focus alike, and the icon nudges. Pressed or selected chips keep their teal fill.
+- **Arrow link:** a notched 44px square with a teal arrow; fills teal on hover or focus.
+- **Inline links** (`link-inline`): teal, underlined at 4px; on hover or focus the underline pulls in and thickens and the text turns near-white. **Quiet links** (`link-quiet`, footer, compass, table toggles): turn teal, icon nudges.
+
+### Interaction rules
+- One timing for every hover: 200ms on the soft ease-out (`--motion-hover`, and Tailwind's default transition); 500ms for zooms and rotations (`--motion-zoom`). Two glow levels: rest and hover (`--glow-rest`, `--glow-hover`).
+- Hover applies only on devices that can hover (no sticky state after a tap); keyboard focus always gets the same state.
+- Decorative hover life, never carrying content: section headings stretch their teal rule and flicker once in red/cyan (`hover-heading`); fact and log rows light a teal tick and their label (`hover-tick`); module headers draw their hairline teal (`hover-hairline`); stat numbers glow (`hover-glow-text`); the NP logo flickers; carousel emblems and the Credly badge glow. Body paragraphs stay still so reading isn't disturbed.
+- Under reduced motion hovers change colour only: no sweep, nudge, flicker or zoom.
 
 ### Log Rows
 Open rows on the background: a 2px Frame Line rail on the left and a hairline below. Link rows turn teal and nudge right on hover (no nudge with reduced motion). The Contact page's email row has a teal rail.

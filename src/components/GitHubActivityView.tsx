@@ -74,7 +74,7 @@ function Readout({ label, value, note }: { label: string; value: number; note?: 
     // dt comes first in the markup (a valid list); CSS order puts the number on top.
     <div className="grid justify-items-center text-center">
       <dt className="order-3 hud-label text-sm text-ink">{label}</dt>
-      <dd className="order-1 font-display text-5xl font-bold sm:text-6xl">
+      <dd className="order-1 hover-glow-text font-display text-5xl font-bold sm:text-6xl">
         <CountUp value={value} />
       </dd>
       <span aria-hidden className="order-2 my-3 block h-0.5 w-10 bg-accent" />
@@ -157,7 +157,7 @@ function StreakReactor({ current, longest }: { current: Streak; longest: Streak 
             />
           ))}
         </span>
-        <span className="absolute inset-x-0 bottom-[20%] font-display text-4xl leading-none font-bold sm:text-5xl">
+        <span className="absolute inset-x-0 bottom-[20%] hover-glow-text font-display text-4xl leading-none font-bold sm:text-5xl">
           <CountUp value={current.length} />
         </span>
       </dd>
@@ -201,7 +201,7 @@ function ThisMonth({ month }: { month: GitHubActivity["month"] }) {
                 <li key={repo.name} className="relative grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3">
                   <Branch share={share} pulse={i === 0} />
                   <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
-                    <a href={repo.url} {...newTab} className="truncate text-accent underline underline-offset-2 hover:no-underline">
+                    <a href={repo.url} {...newTab} className="link-inline truncate">
                       {repo.name}
                       <span className="sr-only">{NEW_TAB_NOTE}</span>
                     </a>
@@ -215,7 +215,7 @@ function ThisMonth({ month }: { month: GitHubActivity["month"] }) {
                 <Branch share={0} hollow />
                 <span className="grid min-w-0 gap-0.5 text-sm">
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-                    <a href={repo.url} {...newTab} className="truncate text-accent underline underline-offset-2 hover:no-underline">
+                    <a href={repo.url} {...newTab} className="link-inline truncate">
                       {repo.name}
                       <span className="sr-only">{NEW_TAB_NOTE}</span>
                     </a>
@@ -300,9 +300,9 @@ function Languages({ stats }: { stats: GitHubStats }) {
         </svg>
         <ul className="grid w-full gap-2" aria-label="Languages">
           {languages.map((language, i) => (
-            <li key={language.name} className="flex items-center gap-3 border-b border-line pb-2 text-sm">
+            <li key={language.name} className="hover-tick flex items-center gap-3 border-b border-line pb-2 text-sm [--tick-x:-0.625rem]">
               <span aria-hidden className="h-1.5 w-4 shrink-0 bg-accent" style={{ opacity: tone(i) }} />
-              <span className="flex-1">{language.name}</span>
+              <span data-label className="flex-1">{language.name}</span>
               <span className="text-ink-muted tabular-nums">{language.share < 0.005 ? "<1" : Math.round(language.share * 100)}%</span>
             </li>
           ))}

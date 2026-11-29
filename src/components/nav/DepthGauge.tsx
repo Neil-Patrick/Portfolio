@@ -82,12 +82,12 @@ export function DepthGauge({ items }: { items: Item[] }) {
                   <span
                     aria-hidden
                     className={`absolute top-1/2 right-1/2 h-px transition-[width,background-color] duration-300 ${
-                      current ? "w-3.5 bg-accent" : "w-2 bg-line-strong group-hover:bg-ink-muted"
+                      current ? "w-3.5 bg-accent" : "w-2 bg-line-strong group-hover:bg-ink-muted group-focus-visible:bg-ink-muted"
                     }`}
                   />
                   {/* Label: shown only on hover or keyboard focus. */}
                   <span
-                    className={`pointer-events-none absolute right-full mr-1 rounded-xs bg-canvas/85 px-2 py-0.5 text-xs whitespace-nowrap tracking-widest opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${
+                    className={`pointer-events-none absolute right-full mr-1 rounded-xs bg-canvas/85 px-2 py-0.5 text-xs whitespace-nowrap tracking-widest opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${
                       current ? "text-accent" : "text-ink-muted"
                     }`}
                   >

@@ -50,7 +50,7 @@ export default function ProjectsPage() {
                     <a
                       href={link.href}
                       {...newTab}
-                      className="hud-notch hud-notch-edge inline-flex min-h-11 items-center gap-2 border border-line-strong py-2 pr-6 pl-4 font-semibold transition-colors hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4"
+                      className="btn-chip inline-flex min-h-11 items-center gap-2 border border-line-strong py-2 pr-6 pl-4 font-semibold"
                     >
                       {/* Repository links get the GitHub mark; everything else is an outside site. */}
                       {link.href.startsWith("https://github.com/") ? (
@@ -85,7 +85,7 @@ export default function ProjectsPage() {
                     {/* Each opens the Technologies page with that one selected. */}
                     <Link
                       href={`/technologies#${skillAnchor(tool)}`}
-                      className="hud-notch hud-notch-edge inline-flex min-h-11 items-center gap-2 border border-line-strong py-1 pr-4 pl-3 text-sm transition-colors hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4"
+                      className="btn-chip inline-flex min-h-11 items-center gap-2 border border-line-strong py-1 pr-4 pl-3 text-sm"
                     >
                       <TechIcon name={tool} />
                       {tool}

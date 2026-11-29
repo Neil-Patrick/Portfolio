@@ -37,7 +37,7 @@ export function GitHubCalendar({ calendars }: { calendars: ContributionCalendar[
                 type="button"
                 aria-pressed={c.key === key}
                 onClick={() => setKey(c.key)}
-                className="hud-notch hud-notch-edge min-h-11 min-w-11 border border-line-strong px-3 hud-label text-sm text-ink-muted transition-colors hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+                className="btn-chip min-h-11 min-w-11 border border-line-strong px-3 hud-label text-sm text-ink-muted aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
               >
                 {c.label}
               </button>
@@ -149,7 +149,7 @@ function Grid({ weeks }: { weeks: ContributionDay[][] }) {
       </div>
 
       <details className="mt-2">
-        <summary className="inline-flex min-h-11 items-center gap-2 text-accent">
+        <summary className="link-quiet inline-flex min-h-11 cursor-pointer items-center gap-2 text-accent decoration-1 underline-offset-4 hover:underline">
           <Icon icon={Table2} />
           Show Monthly Totals
         </summary>

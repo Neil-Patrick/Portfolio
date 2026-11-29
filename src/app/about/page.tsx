@@ -1,9 +1,11 @@
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { AboutConsole } from "@/components/about/AboutConsole";
 import { ConsoleModule } from "@/components/about/ConsoleModule";
 import { EducationTrace } from "@/components/about/EducationTrace";
 import { SpotifyModule } from "@/components/about/SpotifyModule";
 import { CareerTimeline } from "@/components/CareerTimeline";
+import { Icon } from "@/components/icons";
 import { GitHubAchievements } from "@/components/GitHubAchievements";
 import { GitHubActivity } from "@/components/GitHubActivity";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
@@ -84,6 +86,39 @@ const screens = (
   </>
 );
 
+/**
+ * Download CV, under the About text. A real download once site.cv.href is set;
+ * until then a clearly marked placeholder in the same shape (dashed, muted, not a link).
+ */
+function CvDownload() {
+  const { href, fileName } = site.cv;
+  if (href) {
+    return (
+      // The glow sits on a wrapper: the notch (clip-path) would cut it off the link itself.
+      <span className="glow-accent inline-flex">
+        <a href={href} download={fileName} className="btn-primary inline-flex min-h-11 items-center gap-2 px-6 py-2 hud-label text-base [--nudge:0_2px]">
+          <Icon icon={Download} />
+          Download CV
+          <span className="text-sm opacity-75">PDF</span>
+        </a>
+      </span>
+    );
+  }
+  // [CV placeholder] Shown until the PDF is added (see site.cv).
+  return (
+    <p data-cv-placeholder className="flex flex-wrap items-center gap-3">
+      <span
+        aria-disabled="true"
+        className="hud-notch inline-flex min-h-11 items-center gap-2 border border-dashed border-line-strong px-6 py-2 hud-label text-base text-ink-muted"
+      >
+        <Icon icon={Download} />
+        Download CV
+      </span>
+      <span className="hud-label text-sm text-ink-muted">Coming Soon</span>
+    </p>
+  );
+}
+
 export default function AboutPage() {
   return (
     <>
@@ -93,6 +128,9 @@ export default function AboutPage() {
             {site.about.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
+            <div className="pt-4">
+              <CvDownload />
+            </div>
           </div>
 
           {/* Profile column: the portrait in its own hologram card, then At a Glance, open (no panel)
@@ -107,8 +145,8 @@ export default function AboutPage() {
               </h2>
               <Reveal as="dl" className="grid gap-5">
                 {facts.map((fact) => (
-                  <RevealItem key={fact.label} from="left">
-                    <dt className="hud-label text-sm text-ink-muted">{fact.label}</dt>
+                  <RevealItem key={fact.label} from="left" className="hover-tick [--tick-x:calc(-1.5rem-1px)]">
+                    <dt data-label className="hud-label text-sm text-ink-muted">{fact.label}</dt>
                     <dd className="mt-0.5 font-display text-xl leading-snug font-semibold text-ink">
                       {fact.value}
                     </dd>

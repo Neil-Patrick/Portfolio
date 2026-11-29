@@ -154,13 +154,16 @@ export function ContactForm({ accessKey, fallbackEmail }: { accessKey: string; f
         </FieldBox>
 
         <div className="flex flex-col gap-4 md:col-span-2 sm:flex-row sm:items-center">
-          <button
-            type="submit"
-            disabled={sending}
-            className="hud-notch inline-flex min-h-11 items-center justify-center bg-accent px-6 py-2 pr-8 hud-label text-lg text-on-accent transition-opacity focus-visible:-outline-offset-4 focus-visible:outline-on-accent disabled:opacity-70"
-          >
-            {sending ? "Transmitting…" : "Send Message"}
-          </button>
+          {/* The glow sits on a wrapper: the notch (clip-path) would cut it off the button itself. */}
+          <span className="glow-accent inline-flex self-start sm:self-auto">
+            <button
+              type="submit"
+              disabled={sending}
+              className="btn-primary inline-flex min-h-11 items-center justify-center px-6 py-2 pr-8 hud-label text-lg"
+            >
+              {sending ? "Transmitting…" : "Send Message"}
+            </button>
+          </span>
 
           <p role="status" aria-live="polite" data-testid="contact-status" className="min-w-0 text-sm">
             {status.kind === "sent" && (
@@ -169,7 +172,7 @@ export function ContactForm({ accessKey, fallbackEmail }: { accessKey: string; f
             {status.kind === "error" && (
               <span className="block border-l-4 border-ink pl-3 text-ink">
                 {status.message}{" "}
-                <a href={`mailto:${fallbackEmail}`} className="break-all text-accent underline underline-offset-4 hover:no-underline">
+                <a href={`mailto:${fallbackEmail}`} className="link-inline break-all">
                   {fallbackEmail}
                 </a>
                 .

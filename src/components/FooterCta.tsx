@@ -16,7 +16,7 @@ const address = emailLink.href.replace(/^mailto:/, "");
 const contact = getSection("contact");
 
 const secondary =
-  "hud-notch hud-notch-edge inline-flex min-h-11 items-center gap-2 border border-line-strong py-2 pr-5 pl-4 hud-label text-sm transition-colors hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4";
+  "btn-chip inline-flex min-h-11 items-center gap-2 border border-line-strong py-2 pr-5 pl-4 hud-label text-sm";
 
 /**
  * "Let's Build", the call to action that opens the footer on every page but
@@ -52,10 +52,13 @@ export function FooterCta() {
     // The full screen is the section itself (and #contact): a jump here fills the window
     // exactly, so the footer below stays out of view until you scroll on.
     <section id="contact" aria-labelledby="contact-heading" className="screen-section items-center text-center">
-      <span aria-hidden className="mb-8 block h-0.5 w-12 bg-accent" />
-      <h2 id="contact-heading" className="font-display text-closing font-bold text-balance">
-        <DecodeText text={heading} inView />
-      </h2>
+      {/* Hovering the heading stretches its rule and flickers it once (hover-heading). */}
+      <div className="hover-heading flex flex-col items-center">
+        <span aria-hidden data-rule className="mb-8 block h-0.5 w-12 bg-accent" />
+        <h2 id="contact-heading" className="font-display text-closing font-bold text-balance">
+          <DecodeText text={heading} inView />
+        </h2>
+      </div>
       <p className="mt-6 max-w-prose text-lg text-ink-muted sm:text-xl">{lead}</p>
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -63,7 +66,7 @@ export function FooterCta() {
         <span className="glow-accent inline-flex">
           <a
             href={emailLink.href}
-            className="hud-notch inline-flex min-h-11 items-center gap-2 bg-accent px-6 py-2 hud-label text-base text-on-accent focus-visible:-outline-offset-4 focus-visible:outline-on-accent"
+            className="btn-primary inline-flex min-h-11 items-center gap-2 px-6 py-2 hud-label text-base"
           >
             <Icon icon={Mail} />
             Email Me

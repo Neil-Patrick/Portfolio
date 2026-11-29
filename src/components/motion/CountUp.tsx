@@ -2,6 +2,7 @@
 
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { EASE_OUT_SOFT } from "@/lib/motion";
 
 /**
  * A number that counts up from 0 the first time it scrolls into view.
@@ -18,7 +19,7 @@ export function CountUp({ value, duration = 1.4 }: { value: number; duration?: n
     if (!inView || reduceMotion) return;
     const controls = animate(0, value, {
       duration,
-      ease: [0.22, 1, 0.36, 1],
+      ease: EASE_OUT_SOFT,
       onUpdate: (latest) => setShown(Math.round(latest)),
     });
     return () => controls.stop();

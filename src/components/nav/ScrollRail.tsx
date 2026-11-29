@@ -89,7 +89,7 @@ function ProgressRail() {
         {/* The circle: follows the scroll, glows, grows a little while held. */}
         <motion.span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top }}>
           <span
-            className={`block drop-shadow-glow transition-transform duration-200 ${dragging ? "scale-150" : "group-hover:scale-125"}`}
+            className={`block drop-shadow-glow motion-safe:transition-transform ${dragging ? "scale-150" : "group-hover:scale-125"}`}
           >
             <RingMark className="size-3.5" filled={dragging} />
           </span>

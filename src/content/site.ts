@@ -39,6 +39,16 @@ export const site = {
     "Now I'm moving toward data and AI: analysis, automation, and building with AI models. In 2026 I earned the IT Specialist – Artificial Intelligence certification, and my next projects are in that direction.",
     "Before university, I took the STEM track at Laguna Science National High School.",
   ],
+  /**
+   * [CV placeholder] The downloadable CV on the About page. While `href` is null the
+   * About page shows a "Download CV, Coming Soon" placeholder (not a link). To publish
+   * it: put the PDF at public/cv.pdf and set `href: "/cv.pdf"`. `fileName` is the name
+   * the download is saved under.
+   */
+  cv: {
+    href: null as string | null,
+    fileName: "Neil-Patrick-Pajadan-CV.pdf",
+  },
   /** Shown on the landing's Open to Work chip and in the loading screen's system check. Neil: open to internships, jobs, and freelance work. */
   availability: "Open to Work",
   /** The chip's detail line (slides out on hover or focus; always in its link text). */

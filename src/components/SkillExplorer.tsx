@@ -18,7 +18,7 @@ export type ExplorerSkill = {
 type Props = { groups: { name: string; skills: ExplorerSkill[] }[] };
 
 const chipBase =
-  "hud-notch hud-notch-edge inline-flex min-h-11 items-center gap-2 border py-1.5 pr-4 pl-3 transition-colors focus-visible:-outline-offset-4";
+  "btn-chip inline-flex min-h-11 items-center gap-2 border py-1.5 pr-4 pl-3";
 
 /**
  * Skill groups with logos. Every skill is a toggle button; selecting one shows
@@ -61,13 +61,13 @@ export function SkillExplorer({ groups }: Props) {
             (skill) => skill.name === selected,
           );
           return (
-            <section key={group.name} aria-labelledby={`skill-group-${i}`}>
+            <section key={group.name} aria-labelledby={`skill-group-${i}`} className="hover-hairline">
               {/* Console-module header: name, a hairline, and the group's count. */}
               <div className="mb-4 flex items-center gap-3">
                 <h2 id={`skill-group-${i}`} className="hud-label text-lg text-ink">
                   {group.name}
                 </h2>
-                <span aria-hidden className="h-px min-w-6 flex-1 bg-line" />
+                <span aria-hidden data-hairline className="h-px min-w-6 flex-1 bg-line" />
                 <p className="hud-label text-sm text-ink-muted tabular-nums">
                   {group.skills.length} {group.skills.length === 1 ? "Tool" : "Tools"}
                 </p>
@@ -87,8 +87,8 @@ export function SkillExplorer({ groups }: Props) {
                         selected === skill.name
                           ? "border-accent bg-accent text-on-accent focus-visible:outline-on-accent"
                           : skill.projects.length > 0
-                            ? "border-line-strong bg-surface hover:border-accent hover:[--edge:var(--color-accent)]"
-                            : "border-line text-ink [--edge:var(--color-line)] hover:border-accent hover:[--edge:var(--color-accent)]"
+                            ? "border-line-strong bg-surface"
+                            : "border-line text-ink [--edge:var(--color-line)]"
                       }`}
                     >
                       <TechIcon name={skill.name} />
@@ -175,7 +175,7 @@ function UsagePanel({ skill }: { skill: ExplorerSkill | null }) {
                   <li key={project.id}>
                     <Link
                       href={`/projects#${project.id}`}
-                      className="font-semibold text-accent underline underline-offset-4 hover:no-underline"
+                      className="link-inline font-semibold"
                     >
                       {project.name}
                     </Link>

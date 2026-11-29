@@ -7,7 +7,7 @@ import { NEW_TAB_NOTE, isExternal, linkTarget } from "@/lib/links";
 import { FooterCta } from "./FooterCta";
 import { ContactIcon, Icon, SectionIcon } from "./icons";
 
-const linkClass = "inline-flex min-h-11 items-center gap-2 text-ink-muted transition-colors hover:text-accent";
+const linkClass = "link-quiet inline-flex min-h-11 items-center gap-2 text-ink-muted";
 const headingClass = "mb-2 hud-label text-sm text-ink";
 
 /**

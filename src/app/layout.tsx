@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Without JavaScript, entrance animations never run: show their content as-is. */}
         <noscript>
           <style>{
-              "[data-reveal]{opacity:1!important;transform:none!important}.heat-cell{opacity:1!important;scale:1!important}.streak-ring{stroke-dashoffset:var(--offset)!important}"
+              "[data-reveal]{opacity:1!important;transform:none!important}.heat-cell{opacity:1!important;scale:1!important}"
             }</style>
         </noscript>
       </head>

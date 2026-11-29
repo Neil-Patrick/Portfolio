@@ -79,7 +79,7 @@ export function ProjectMedia({ project }: { project: Project }) {
                   alt=""
                   fill
                   sizes="5rem"
-                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-110"
+                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
                 />
               </button>
             </li>

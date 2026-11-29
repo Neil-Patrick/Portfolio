@@ -18,7 +18,7 @@ export function EducationTrace() {
           <span aria-hidden className="absolute top-3 left-0">
             <RingMark className="size-6" core />
           </span>
-          <div className="hud-row px-4 py-3">
+          <div className="hud-row hover-tick px-4 py-3 [--tick-x:-2px]">
             <LogEntry title={entry.program} date={entry.period}>
               <span className="block text-ink">{entry.school}</span>
               <span className="block">{entry.location}</span>

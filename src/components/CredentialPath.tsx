@@ -340,10 +340,10 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
           type="button"
           aria-pressed={pressed}
           onClick={() => choose(id)}
-          className={`hud-notch hud-notch-edge inline-flex min-h-11 items-center gap-2 border py-1.5 pr-4 pl-3 transition-colors focus-visible:-outline-offset-4 ${
+          className={`btn-chip inline-flex min-h-11 items-center gap-2 border py-1.5 pr-4 pl-3 ${
             pressed
               ? "border-accent bg-accent text-on-accent focus-visible:outline-on-accent"
-              : "border-line-strong hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)]"
+              : "border-line-strong"
           }`}
         >
           <span className="hud-label text-sm">{label}</span>
@@ -419,7 +419,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
                   onClick={() => select(i, g)}
                   data-category={cert.category}
                   draggable={false}
-                  className="absolute rounded-full focus-visible:outline-offset-4"
+                  className="emblem-hover absolute rounded-full focus-visible:outline-offset-4"
                   style={place}
                 >
                   {emblem}
@@ -463,7 +463,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
             width={160}
             height={160}
             sizes="160px"
-            className="badge-in size-32 object-contain sm:size-40"
+            className="badge-in size-32 object-contain transition-[translate,filter] duration-300 hover:drop-shadow-glow motion-safe:hover:-translate-y-0.5 sm:size-40"
             data-credly-badge
           />
         ) : (
@@ -487,7 +487,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
             <a
               href={current.url}
               {...newTab}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:no-underline"
+              className="link-inline mt-5 inline-flex min-h-11 items-center gap-2 font-semibold"
             >
               <Icon icon={ExternalLink} />
               Verify on Credly
@@ -521,15 +521,15 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
           {groups.map((category) => {
             const certs = all.filter((cert) => cert.category === category.id).reverse(); // newest first
             return (
-              <section key={category.id} aria-labelledby={`group-${category.id}`} data-category={category.id}>
+              <section key={category.id} aria-labelledby={`group-${category.id}`} data-category={category.id} className="hover-hairline">
                 <h3 id={`group-${category.id}`} className="mb-3 flex items-center gap-3 hud-label text-sm text-ink-muted">
                   {category.label}
-                  <span aria-hidden className="h-px flex-1 bg-line" />
+                  <span aria-hidden data-hairline className="h-px flex-1 bg-line" />
                   <span className="tabular-nums">{certs.length}</span>
                 </h3>
                 <ul className="grid gap-1">
                   {certs.map((cert) => (
-                    <li key={keyOf(cert)} className="hud-row flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-3">
+                    <li key={keyOf(cert)} className="hud-row hud-row-link has-[:focus-visible]:border-accent flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-3">
                       {/* Picking a row selects it in the carousel and brings the carousel into view. */}
                       <button
                         type="button"
@@ -541,7 +541,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
                       >
                         <CredentialEmblem cert={cert} active={cert === current} className="size-11 shrink-0" />
                         <span className="min-w-0">
-                          <span className="block font-semibold wrap-break-word transition-colors group-hover:text-accent">{cert.name}</span>
+                          <span className="block font-semibold wrap-break-word transition-colors group-hover:text-accent group-focus-visible:text-accent">{cert.name}</span>
                           <span className="block text-sm text-ink-muted">
                             {cert.issuer}, {formatMonth(cert.date)}
                           </span>
@@ -551,7 +551,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
                         <a
                           href={cert.url}
                           {...newTab}
-                          className="inline-flex min-h-11 items-center gap-2 hud-label text-xs text-accent hover:underline"
+                          className="link-inline inline-flex min-h-11 items-center gap-2 hud-label text-xs"
                         >
                           <Icon icon={ExternalLink} />
                           Credly

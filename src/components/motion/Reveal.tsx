@@ -3,7 +3,7 @@
 import { motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { EASE_OUT_SOFT as EASE } from "@/lib/motion";
 
 const container: Variants = {
   hidden: {},

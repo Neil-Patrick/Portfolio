@@ -75,7 +75,7 @@ export function Player({ feed }: { feed: SpotifyFeed }) {
                 <a
                   href={current.track.url}
                   {...newTab}
-                  className="mt-1 block font-display text-2xl leading-tight font-bold wrap-break-word hover:text-accent sm:text-3xl"
+                  className="mt-1 block font-display text-2xl leading-tight font-bold wrap-break-word transition-colors hover:text-accent focus-visible:text-accent sm:text-3xl"
                   data-loaded
                 >
                   {current.track.title}
@@ -116,10 +116,10 @@ export function Player({ feed }: { feed: SpotifyFeed }) {
                 <button
                   type="button"
                   onClick={() => setPreviewFor(current.key)}
-                  className="group hud-notch hud-notch-edge flex size-full flex-col items-start justify-center gap-2 border border-line-strong bg-canvas px-6 text-left transition-colors hover:border-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4"
+                  className="group btn-chip flex size-full flex-col items-start justify-center gap-2 border border-line-strong bg-canvas px-6 text-left"
                 >
-                  <span className="flex items-center gap-3 hud-label text-base group-hover:text-accent">
-                    <span className="grid size-10 place-items-center border border-current transition-colors group-hover:bg-accent group-hover:text-on-accent">
+                  <span className="flex items-center gap-3 hud-label text-base">
+                    <span className="grid size-10 place-items-center border border-current transition-colors group-hover:bg-accent group-hover:text-on-accent group-focus-visible:bg-accent group-focus-visible:text-on-accent">
                       <Icon icon={Play} />
                     </span>
                     Preview on Spotify
@@ -186,7 +186,7 @@ function IndexRow({
       aria-pressed={active}
       onClick={onClick}
       className={`group flex min-h-11 w-full items-center gap-3 px-2 text-left transition-colors focus-visible:-outline-offset-2 ${
-        active ? "bg-accent text-on-accent focus-visible:outline-on-accent" : "hover:text-accent"
+        active ? "bg-accent text-on-accent focus-visible:outline-on-accent" : "hover:text-accent focus-visible:text-accent"
       }`}
     >
       <span aria-hidden={label === "▶"} className="w-6 shrink-0 hud-label text-xs tabular-nums">
@@ -195,7 +195,7 @@ function IndexRow({
       {/* A play mark slides in on hover and focus. */}
       <span
         aria-hidden
-        className={`w-2 shrink-0 text-[0.6rem] transition-[opacity,translate] duration-200 ${
+        className={`w-2 shrink-0 text-[0.6rem] transition-[opacity,translate] motion-reduce:transition-opacity ${
           active ? "opacity-0" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
         }`}
       >

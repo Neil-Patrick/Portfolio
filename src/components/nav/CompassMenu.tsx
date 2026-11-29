@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { sections } from "@/content/site";
+import { EASE_OUT_SOFT } from "@/lib/motion";
 import { Icon, SectionIcon } from "../icons";
 import { bearing, bearingOf, nearestIndex, polar, shortestTurn } from "./compass-geometry";
 import { CompassRose } from "./CompassRose";
@@ -65,9 +66,9 @@ export function CompassMenu() {
         aria-haspopup="dialog"
         aria-expanded={open}
         title="Navigation"
-        className="group grid size-11 place-items-center rounded-sm text-ink transition-colors hover:text-accent"
+        className="group link-quiet grid size-11 place-items-center rounded-sm text-ink"
       >
-        <CompassRose size={28} className="transition-transform duration-500 motion-safe:group-hover:rotate-45" />
+        <CompassRose size={28} className="transition-transform duration-500 motion-safe:group-hover:rotate-45 motion-safe:group-focus-visible:rotate-45" />
       </button>
 
       <dialog
@@ -196,7 +197,7 @@ function Dial({ current, onClose }: { current: number; onClose: () => void }) {
               type="button"
               onClick={onClose}
               aria-label="Close navigation"
-              className="pointer-events-auto grid size-11 place-items-center rounded-sm transition-colors hover:text-accent"
+              className="link-quiet pointer-events-auto grid size-11 place-items-center rounded-sm"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -303,7 +304,7 @@ function Dial({ current, onClose }: { current: number; onClose: () => void }) {
                     >
                       {/* Hexagon button (HUD), glowing when aimed. */}
                       <span
-                        className={`relative grid size-14 place-items-center transition-[scale,color,filter] duration-200 group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-focus sm:size-16 ${
+                        className={`relative grid size-14 place-items-center transition-[scale,color,filter] motion-reduce:transition-[color,filter] group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-focus sm:size-16 ${
                           active ? "scale-108 text-accent drop-shadow-glow" : "text-ink"
                         }`}
                       >
@@ -359,7 +360,7 @@ function Ring({ reduceMotion }: { reduceMotion: boolean }) {
           initial={reduceMotion ? { opacity: 0 } : { pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.6, ease: EASE_OUT_SOFT }}
         />
       </g>
       <motion.g

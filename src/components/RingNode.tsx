@@ -18,7 +18,7 @@ type Props = {
  */
 export function RingNode({ image, alt, code, className = "size-16" }: Props) {
   return (
-    <span className={`relative grid shrink-0 place-items-center rounded-full border border-line-strong bg-surface transition-[border-color,box-shadow] duration-300 group-hover:border-accent group-hover:shadow-[0_0_12px_color-mix(in_oklab,var(--color-accent)_35%,transparent)] group-focus-visible:border-accent ${className}`} data-badge-tile>
+    <span className={`relative grid shrink-0 place-items-center rounded-full border border-line-strong bg-surface transition-[border-color,box-shadow] group-hover:border-accent group-hover:shadow-[0_0_12px_color-mix(in_oklab,var(--color-accent)_35%,transparent)] group-focus-visible:border-accent group-focus-visible:shadow-[0_0_12px_color-mix(in_oklab,var(--color-accent)_35%,transparent)] ${className}`} data-badge-tile>
       {image ? (
         <Image src={image} alt={alt} width={64} height={64} sizes="64px" data-badge className="size-[70%] object-contain" />
       ) : (

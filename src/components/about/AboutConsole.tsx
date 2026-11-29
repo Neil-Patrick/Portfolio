@@ -73,10 +73,10 @@ export function AboutConsole({ panels }: { panels: ConsolePanel[] }) {
               aria-controls={`panel-${panel.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => open(panel.id)}
-              className={`hud-notch hud-notch-edge inline-flex min-h-11 items-center justify-center border px-2 py-1.5 text-center hud-label text-xs leading-tight transition-colors focus-visible:-outline-offset-4 sm:px-4 sm:text-sm ${
+              className={`btn-chip inline-flex min-h-11 items-center justify-center border px-2 py-1.5 text-center hud-label text-xs leading-tight sm:px-4 sm:text-sm ${
                 selected
                   ? "border-accent bg-accent text-on-accent focus-visible:outline-on-accent"
-                  : "border-line-strong text-ink-muted hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)]"
+                  : "border-line-strong text-ink-muted"
               }`}
             >
               {panel.label}

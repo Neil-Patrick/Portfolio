@@ -28,8 +28,9 @@ export function Section({ id, title, href, cta, children }: SectionProps) {
   return (
     <section id={id} aria-labelledby={headingId} className="screen-section">
       <Reveal className="container-page grid gap-8">
-        <RevealItem>
-          <span aria-hidden className="mb-5 block h-0.5 w-12 bg-accent" />
+        {/* Hovering the heading stretches its rule and flickers it once (hover-heading). */}
+        <RevealItem className="hover-heading w-fit">
+          <span aria-hidden data-rule className="mb-5 block h-0.5 w-12 bg-accent" />
           <h2 id={headingId} className="font-display text-display font-bold">
             {title}
           </h2>
@@ -57,9 +58,9 @@ export function ArrowLink({ href, label }: { href: string; label: string }) {
         href={href}
         aria-label={label}
         title={label}
-        className="group hud-notch hud-notch-edge grid size-11 place-items-center border border-line-strong text-accent transition-colors hover:border-accent hover:bg-accent hover:text-on-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4"
+        className="group btn-chip grid size-11 place-items-center border border-line-strong text-accent hover:bg-accent hover:text-on-accent! focus-visible:bg-accent focus-visible:text-on-accent!"
       >
-        <Icon icon={ArrowRight} className="transition-transform motion-safe:group-hover:translate-x-0.5" />
+        <Icon icon={ArrowRight} />
       </Link>
     </Magnetic>
   );

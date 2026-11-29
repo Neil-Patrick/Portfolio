@@ -104,7 +104,7 @@ export function OpenSpotifyLink() {
     <a
       href="https://open.spotify.com"
       {...newTab}
-      className="inline-flex min-h-11 items-center hud-label text-sm text-accent underline underline-offset-4 hover:no-underline"
+      className="link-inline inline-flex min-h-11 items-center hud-label text-sm"
     >
       Open Spotify
       <span className="sr-only">{NEW_TAB_NOTE}</span>
@@ -118,7 +118,7 @@ export function trackId(url: string) {
 }
 
 export const buttonClass =
-  "hud-notch hud-notch-edge inline-flex min-h-11 items-center justify-center gap-2 border border-line-strong bg-canvas px-4 hud-label text-sm transition-colors hover:border-accent hover:text-accent hover:[--edge:var(--color-accent)] focus-visible:-outline-offset-4 disabled:pointer-events-none disabled:opacity-40";
+  "btn-chip inline-flex min-h-11 items-center justify-center gap-2 border border-line-strong bg-canvas px-4 hud-label text-sm disabled:pointer-events-none disabled:opacity-40";
 
 /**
  * A song preview through Spotify's official embed player (Spotify no longer

@@ -199,7 +199,7 @@ export function CareerTimeline({ points }: Props) {
 
         {/* The running total at the end of the wire. */}
         <div className="absolute grid -translate-y-1/2 justify-items-start" style={{ left: busEnd + 12, top: BUS_Y }}>
-          <span className="font-display text-4xl leading-none font-bold">
+          <span className="hover-glow-text font-display text-4xl leading-none font-bold">
             <CountUp value={points.length} />
           </span>
           <span className="hud-label text-xs text-ink-muted">Total</span>
@@ -227,7 +227,7 @@ export function CareerTimeline({ points }: Props) {
                 <span className="flex min-w-0 items-center gap-3">
                   <Node kind={point.kind} selected={i === selected} />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm group-aria-pressed:text-accent">{point.label}</span>
+                    <span className="block truncate text-sm transition-colors group-hover:text-accent group-focus-visible:text-accent group-aria-pressed:text-accent">{point.label}</span>
                     <span className="block hud-label text-xs text-ink-muted tabular-nums">{formatMonth(point.date)}</span>
                   </span>
                 </span>
@@ -251,12 +251,12 @@ export function CareerTimeline({ points }: Props) {
         <span className="text-ink-muted">{current.detail}</span>
         {current.href &&
           (current.kind === "project" ? (
-            <Link href={current.href} className="inline-flex items-center gap-1.5 self-center text-accent underline underline-offset-2">
+            <Link href={current.href} className="link-inline inline-flex items-center gap-1.5 self-center">
               <Icon icon={FolderGit2} />
               See Project
             </Link>
           ) : (
-            <a href={current.href} {...newTab} className="inline-flex items-center gap-1.5 self-center text-accent underline underline-offset-2">
+            <a href={current.href} {...newTab} className="link-inline inline-flex items-center gap-1.5 self-center">
               <Icon icon={BadgeCheck} />
               Verify on Credly
               <span className="sr-only">{NEW_TAB_NOTE}</span>
@@ -265,7 +265,7 @@ export function CareerTimeline({ points }: Props) {
       </p>
 
       <details className="mt-3">
-        <summary className="inline-flex min-h-11 items-center gap-2 text-accent">
+        <summary className="link-quiet inline-flex min-h-11 cursor-pointer items-center gap-2 text-accent decoration-1 underline-offset-4 hover:underline">
           <Icon icon={Table2} />
           Show as Table
         </summary>

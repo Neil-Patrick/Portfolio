@@ -81,7 +81,7 @@ export default function HomePage() {
                     </span>
                   )}
                   <span className="flex flex-1 flex-col p-6 pr-8">
-                    <span className="font-display text-2xl font-bold transition-colors group-hover:text-accent">{project.name}</span>
+                    <span className="font-display text-2xl font-bold transition-colors group-hover:text-accent group-focus-visible:text-accent">{project.name}</span>
                     <span className="mt-2 flex-1 text-ink-muted">{project.summary}</span>
                     {/* Logos of the technologies it uses (names are in the project page). */}
                     <span aria-hidden className="mt-5 flex flex-wrap gap-2">
