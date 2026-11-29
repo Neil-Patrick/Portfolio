@@ -28,6 +28,9 @@ import laravel from "devicon/icons/laravel/laravel-original.svg";
 import linkedin from "devicon/icons/linkedin/linkedin-original.svg";
 import linkedinPlain from "devicon/icons/linkedin/linkedin-plain.svg"; // "in" cut out of the square, for the mono mask
 import mysql from "devicon/icons/mysql/mysql-original.svg";
+import numpy from "devicon/icons/numpy/numpy-original.svg";
+import pandas from "devicon/icons/pandas/pandas-original.svg";
+import scikitlearn from "devicon/icons/scikitlearn/scikitlearn-original.svg";
 import nextjs from "devicon/icons/nextjs/nextjs-plain.svg"; // plain = N cut out of the disc, for the mono mask
 import nodejs from "devicon/icons/nodejs/nodejs-original.svg";
 import postgresql from "devicon/icons/postgresql/postgresql-original.svg";
@@ -76,6 +79,10 @@ export const techIcons: Record<string, TechIconData> = {
   "Tailwind CSS": { src: tailwindcss },
   Bootstrap: { src: bootstrap },
   "Sass (SCSS)": { src: sass },
+  // Data and machine learning (NLTK has no devicon logo: neutral glyph)
+  pandas: { src: pandas, darkBacking: true },
+  NumPy: { src: numpy },
+  "scikit-learn": { src: scikitlearn },
   // Backend and databases
   MySQL: { src: mysql, darkBacking: true },
   PostgreSQL: { src: postgresql },

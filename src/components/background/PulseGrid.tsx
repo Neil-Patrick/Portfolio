@@ -135,12 +135,16 @@ function createPulseGrid({ palette, intensity }: SceneSetup): Scene {
       drawn = "";
     },
     frame(ctx, { dt, pointer }) {
-      const offset = -((window.scrollY * PARALLAX) % CELL);
+      // The grid's scroll drift. The lines repeat every cell, so they're drawn with the
+      // wrapped value; pulses use the full one, so they glide with the grid instead of
+      // jumping a cell each time the wrapped value rolls over.
+      const drift = -window.scrollY * PARALLAX;
+      const offset = drift % CELL;
       // A click or tap: four pulses from the nearest crossing.
       if (pointer.taps !== taps) {
         taps = pointer.taps;
         const gx = Math.round(pointer.x / CELL) * CELL;
-        const gy = Math.round((pointer.y - offset) / CELL) * CELL;
+        const gy = Math.round((pointer.y - drift) / CELL) * CELL;
         for (const dir of DIRS) spawn(gx, gy, dir, full ? 520 : 380);
       }
       // Now and then, one on its own from a random crossing on screen.
@@ -148,7 +152,7 @@ function createPulseGrid({ palette, intensity }: SceneSetup): Scene {
       if (nextAmbient <= 0) {
         nextAmbient = AMBIENT[intensity] + Math.random() * SPREAD[intensity];
         const gx = Math.floor(Math.random() * (w / CELL)) * CELL;
-        const gy = Math.floor(Math.random() * (h / CELL)) * CELL;
+        const gy = Math.floor((Math.random() * h - drift) / CELL) * CELL;
         spawn(gx, gy, DIRS[Math.floor(Math.random() * 4)], full ? 700 : 480);
       }
       for (const p of pulses) advance(p, SPEED * dt);
@@ -159,7 +163,7 @@ function createPulseGrid({ palette, intensity }: SceneSetup): Scene {
       drawn = pulses.length === 0 ? state : "";
       ctx.clearRect(0, 0, w, h);
       drawGrid(ctx, offset);
-      for (const p of pulses) drawPulse(ctx, p, offset);
+      for (const p of pulses) drawPulse(ctx, p, drift);
     },
     still(ctx) {
       ctx.clearRect(0, 0, w, h);

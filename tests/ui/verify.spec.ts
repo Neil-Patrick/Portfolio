@@ -291,7 +291,7 @@ test("every technology shows an icon, and every logo loads", async ({ page }) =>
     .filter({ has: page.locator('[data-tech-icon="fallback"]') })
     .allInnerTexts();
   // Button chips also contain a project count, so compare only the name (first line).
-  expect(fallbacks.map((t) => t.split("\n")[0].trim()).sort()).toEqual(["SQL", "Turso (libSQL)"]);
+  expect(fallbacks.map((t) => t.split("\n")[0].trim()).sort()).toEqual(["NLTK", "SQL", "Turso (libSQL)"]);
 
   const broken = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLImageElement>("img[data-tech-icon]")]

@@ -1,5 +1,5 @@
 /**
- * Technical skills, grouped as on the CV, plus Node.js, Express, Laravel, and Sass
+ * Technical skills, grouped as on the CV (Data and Machine Learning added November 2026), plus Node.js, Express, Laravel, and Sass
  * from the CV's project lines, and the main tools found in the project repos
  * (React Native, Expo, Vite, Docker, Jest). Every project stack name must match one of these exactly;
  * logos live in tech.ts. Proficiency tiers come later (ask before adding).
@@ -26,6 +26,7 @@ export const skillGroups: SkillGroup[] = [
       "Sass (SCSS)",
     ],
   },
+  { name: "Data and Machine Learning", skills: ["pandas", "NumPy", "scikit-learn", "NLTK"] },
   {
     name: "Backend and Databases",
     skills: [
@@ -64,6 +65,11 @@ export const techDescriptions: Record<string, string> = {
   "Tailwind CSS": "A utility-first CSS framework for styling directly in the markup.",
   Bootstrap: "A CSS framework of ready-made, responsive layout and interface components.",
   "Sass (SCSS)": "A CSS extension that adds variables, nesting, and reusable styles.",
+  // Data and Machine Learning
+  pandas: "A Python library for loading, cleaning, and analysing tables of data.",
+  NumPy: "The core Python library for fast numerical computing with arrays.",
+  "scikit-learn": "A Python library of classic machine learning methods for classification, regression, and clustering.",
+  NLTK: "The Natural Language Toolkit, a Python library for working with human-language text.",
   // Backend and Databases
   MySQL: "A popular open-source relational database.",
   PostgreSQL: "An advanced open-source relational database known for reliability and features.",

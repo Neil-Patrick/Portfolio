@@ -176,7 +176,7 @@ tests/ui/         Playwright UI checks
 
 Text in `[square brackets]` in `src/content/` is placeholder content.
 
-**Adding the CV:** put the PDF at `public/cv.pdf`, then set `cv.href` to `"/cv.pdf"` in `src/content/site.ts`. Until then the About page shows a "Download CV, Coming Soon" placeholder that isn't a link. `cv.fileName` is the name the download saves under.
+**The CV:** `public/cv.pdf` is the download under the About text (saved as `cv.fileName`, set in `src/content/site.ts`). To update it, replace the file. Keep the phone number off it, as on the rest of the site. Setting `cv.href` to `null` brings back a "Download CV, Coming Soon" placeholder.
 
 **Adding a technology:** add its name to a group in `src/content/skills.ts` (the file keeps its original name; it feeds the Technologies page). For a logo, find it on [devicon.dev](https://devicon.dev), import its `-original.svg` in `src/content/tech.ts`, and add one line to `techIcons` (use `mono: true` for black-by-brand logos, `darkBacking: true` for dark ones). If a project uses it, write the same name in that project's `stack` in `projects.ts` and the two connect automatically. Every name in a project's `stack` must be a listed technology (a test checks this), so stacks list only notable tools, not small helper libraries or APIs. Skills without a devicon logo get a neutral library glyph.
 

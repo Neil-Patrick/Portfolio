@@ -40,13 +40,13 @@ export const site = {
     "Before university, I took the STEM track at Laguna Science National High School.",
   ],
   /**
-   * [CV placeholder] The downloadable CV on the About page. While `href` is null the
-   * About page shows a "Download CV, Coming Soon" placeholder (not a link). To publish
-   * it: put the PDF at public/cv.pdf and set `href: "/cv.pdf"`. `fileName` is the name
-   * the download is saved under.
+   * The downloadable CV on the About page (public/cv.pdf, Neil's November 2026 CV,
+   * without the phone number on purpose). To update it, replace public/cv.pdf. Setting
+   * `href` to null brings back the "Download CV, Coming Soon" placeholder. `fileName`
+   * is the name the download is saved under.
    */
   cv: {
-    href: null as string | null,
+    href: "/cv.pdf" as string | null,
     fileName: "Neil-Patrick-Pajadan-CV.pdf",
   },
   /** Shown on the landing's Open to Work chip and in the loading screen's system check. Neil: open to internships, jobs, and freelance work. */
