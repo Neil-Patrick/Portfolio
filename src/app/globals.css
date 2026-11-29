@@ -74,6 +74,13 @@
 
   /* Sticky header height; also offsets anchor scrolling. */
   --spacing-header: 4rem;
+  /* The side rails (desktop): the inset from the screen edge that centres a 44px control in the
+     margin beside the content column, so the logo, compass, scroll gauge and back-to-top button
+     line up there and never sit over content. Margin = the centred container's outer space plus
+     its fluid gutter (container-page); minus half a control (1.375rem). */
+  --spacing-rail: calc(
+    (max(0px, (100vw - var(--container-page)) / 2) + clamp(1rem, 5vw, 6rem)) / 2 - 1.375rem
+  );
   /* The NP logo's height in the loading screen's second act: enlarged, but it always fits
      (capped by the screen's height, and by its width since the logo is 1.29 times as wide as tall). */
   --spacing-intro-logo: min(52svh, 66vw);

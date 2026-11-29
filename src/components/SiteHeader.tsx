@@ -12,8 +12,9 @@ import { CompassMenu } from "./nav/CompassMenu";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20">
-      <div className="container-page flex h-header items-center justify-between gap-4">
-        <Link href="/" aria-label={`${site.name}, home`} className="inline-flex min-h-11 min-w-11 items-center">
+      {/* Desktop: the logo and compass sit on the side rails, in the margins beside the content column. */}
+      <div className="container-page flex h-header items-center justify-between gap-4 lg:max-w-none lg:px-rail">
+        <Link href="/" aria-label={`${site.name}, home`} className="inline-flex min-h-11 min-w-11 items-center justify-center">
           {/* The NP mark alone; the link's label carries the name for screen readers. */}
           <Image src="/brand/np-mark-white.svg" alt="" width={34} height={26} priority />
         </Link>

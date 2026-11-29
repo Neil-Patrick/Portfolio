@@ -63,7 +63,7 @@ function ProgressRail() {
     <div
       aria-hidden
       data-scroll-rail
-      className="fixed top-1/2 right-2 z-10 hidden -translate-y-1/2 lg:block"
+      className="fixed top-1/2 right-rail z-10 hidden -translate-y-1/2 lg:block"
     >
       <div
         ref={track}

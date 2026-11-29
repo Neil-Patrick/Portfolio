@@ -45,7 +45,7 @@ export function BackToTop() {
       inert={!shown}
       data-shown={shown || undefined}
       data-back-to-top
-      className="group fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-12 place-items-center text-ink transition-[opacity,translate,color] duration-300 ease-out hover:text-accent focus-visible:text-accent not-data-shown:pointer-events-none not-data-shown:translate-y-2 not-data-shown:opacity-0 sm:right-6"
+      className="group fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center text-ink transition-[opacity,translate,color] duration-300 ease-out hover:text-accent focus-visible:text-accent not-data-shown:pointer-events-none not-data-shown:translate-y-2 not-data-shown:opacity-0 sm:right-6 lg:right-rail"
     >
       {/* The diamond: a dark face, a hairline edge, and a teal line that fills with your scroll progress. */}
       <svg
