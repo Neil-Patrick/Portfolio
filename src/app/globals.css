@@ -2194,7 +2194,7 @@
   }
 }
 
-/* The warp grid fades out toward the edges (src/components/background/WarpGrid.tsx). */
+/* The background grid fades out toward the edges (src/components/background/PulseGrid.tsx). */
 .bg-grid-mask {
   mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 75%);
 }

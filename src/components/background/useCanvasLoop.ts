@@ -15,8 +15,9 @@ export type Frame = {
   dt: number;
   width: number;
   height: number;
-  /** The pointer, from anywhere on the page (the canvas itself never takes events). */
-  pointer: { x: number; y: number; inside: boolean };
+  /** The pointer, from anywhere on the page (the canvas itself never takes events).
+   *  `taps` counts presses (click or tap), so a scene can react to a new one at x, y. */
+  pointer: { x: number; y: number; inside: boolean; taps: number };
   /** Smoothed scroll speed, px per second (signed). */
   scroll: number;
 };
@@ -73,7 +74,7 @@ export function useCanvasLoop(
     };
     const scene = create({ palette, intensity, compact: window.innerWidth < 640 });
 
-    const pointer = { x: -9999, y: -9999, inside: false };
+    const pointer = { x: -9999, y: -9999, inside: false, taps: 0 };
     let width = 0;
     let height = 0;
     let scroll = 0;
@@ -117,6 +118,10 @@ export function useCanvasLoop(
       pointer.y = event.clientY;
       pointer.inside = true;
     };
+    const onDown = (event: PointerEvent) => {
+      onMove(event);
+      pointer.taps++;
+    };
     const onLeave = () => {
       pointer.inside = false;
     };
@@ -132,7 +137,7 @@ export function useCanvasLoop(
     window.addEventListener("resize", resize);
     if (!reduceMotion) {
       window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerdown", onMove, { passive: true });
+      window.addEventListener("pointerdown", onDown, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
       window.addEventListener("blur", onLeave);
       document.addEventListener("visibilitychange", onVisibility);
@@ -143,7 +148,7 @@ export function useCanvasLoop(
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onMove);
+      window.removeEventListener("pointerdown", onDown);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);

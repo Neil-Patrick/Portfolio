@@ -420,7 +420,7 @@ test("every page has the warp grid background: full on Home, calm on the section
   }
 });
 
-test("with full motion the grid bends toward the pointer and lights teal there, then stops redrawing when still, without errors", async ({ page }) => {
+test("with full motion a click sends teal pulses along the grid lines, without errors", async ({ page }) => {
   const errors = collectErrors(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -430,11 +430,10 @@ test("with full motion the grid bends toward the pointer and lights teal there, 
   const pixels = () => canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
   await page.waitForTimeout(400);
   const before = await pixels();
-  await page.mouse.move(400, 300);
-  await page.mouse.move(900, 500, { steps: 12 });
-  await page.waitForTimeout(300);
-  expect(await pixels(), "it moves").not.toBe(before);
-  // Near the pointer, the bent lines turn teal (the accent).
+  // A click on empty background (pointer events reach the window; the layer itself never takes them).
+  await page.mouse.click(1300, 450);
+  await page.waitForTimeout(250);
+  expect(await pixels(), "pulses run").not.toBe(before);
   const teal = await canvas.evaluate((el) => {
     const c = el as HTMLCanvasElement;
     const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
@@ -442,12 +441,7 @@ test("with full motion the grid bends toward the pointer and lights teal there, 
     for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 40 && data[i + 1] > data[i] + 60) count++;
     return count;
   });
-  expect(teal, "teal where the pointer is").toBeGreaterThan(0);
-  // Once the well settles under a still pointer, nothing is redrawn.
-  await page.waitForTimeout(1500);
-  const settled = await pixels();
-  await page.waitForTimeout(500);
-  expect(await pixels(), "idle while nothing moves").toBe(settled);
+  expect(teal, "teal pulses").toBeGreaterThan(0);
   expect(errors, "console errors").toEqual([]);
 });
 
