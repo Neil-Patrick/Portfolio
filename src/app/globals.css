@@ -455,13 +455,17 @@
 }
 
 /* A module or group: on hover its header hairline [data-hairline] draws teal
-   from the left (a gradient over the grey line). */
+   from the left (a gradient over the grey line); it stays teal while the group
+   holds the selected item ([data-active]). */
 @utility hover-hairline {
   & [data-hairline] {
     background-image: linear-gradient(var(--color-accent) 0 0);
     background-repeat: no-repeat;
     background-size: 0 100%;
     transition: background-size var(--motion-zoom) var(--ease-out-soft);
+  }
+  &[data-active] [data-hairline] {
+    background-size: 100% 100%;
   }
   @media (hover: hover) {
     &:hover [data-hairline] {
@@ -2190,8 +2194,12 @@
   }
 }
 
+/* The warp grid fades out toward the edges (src/components/background/WarpGrid.tsx). */
+.bg-grid-mask {
+  mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 75%);
+}
 /* The site background's vignette (src/components/background/PageBackground.tsx), over the
-   signal dust: it darkens the corners so the middle of the page reads cleanest. */
+   grid: it darkens the corners so the middle of the page reads cleanest. */
 .bg-vignette {
   background: radial-gradient(ellipse at 50% 45%, transparent 55%, color-mix(in oklab, var(--color-canvas) 85%, transparent) 100%);
 }

@@ -61,7 +61,12 @@ export function SkillExplorer({ groups }: Props) {
             (skill) => skill.name === selected,
           );
           return (
-            <section key={group.name} aria-labelledby={`skill-group-${i}`} className="hover-hairline">
+            <section
+              key={group.name}
+              aria-labelledby={`skill-group-${i}`}
+              data-active={groupHasSelection || undefined}
+              className="hover-hairline"
+            >
               {/* Console-module header: name, a hairline, and the group's count. */}
               <div className="mb-4 flex items-center gap-3">
                 <h2 id={`skill-group-${i}`} className="hud-label text-lg text-ink">

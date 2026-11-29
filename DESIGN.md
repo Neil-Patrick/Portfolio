@@ -99,7 +99,7 @@ components:
 
 **Creative North Star: "Signal on the Wire"**
 
-The site is an open field, not a dashboard. Neil's work sits directly on a dark charcoal canvas scattered with faint signal dust: neutral specks, like dust on an old CRT screen, that light up teal and link with short threads only where the pointer passes, like data on a wire. Nothing is boxed for the sake of it. Pages read as chapters: a short teal rule, a large title that decodes into place, then the content laid straight onto the background, organised by spacing, type and thin lines.
+The site is an open field, not a dashboard. Neil's work sits directly on a dark charcoal canvas over a faint grid that bends toward the pointer like a gravity well and lights teal only there, then springs back flat. Nothing is boxed for the sake of it. Pages read as chapters: a short teal rule, a large title that decodes into place, then the content laid straight onto the background, organised by spacing, type and thin lines.
 
 Teal is the signal. It marks what responds (links, buttons, the selected thing, focus) and what is live (On Air, Open to Work), and nothing else. Everything at rest is charcoal, grey and near-white, so the teal always stands out. Motion answers the visitor: the credential carousel waves as it is dragged, a pulse runs down the line, the selected emblem's ring turns. The one big orchestrated moment is still the first-visit loading screen.
 
@@ -108,7 +108,7 @@ The site is dark only. Light mode was removed in the November 2026 redesign so t
 **Key Characteristics:**
 - Open layout: content on the background, structured by spacing, type, rules and rails, not panels.
 - One signal color (teal) for interactive and live things only; neutral charcoal, grey and near-white for everything else.
-- One background on every page: signal dust (`SignalDust.tsx`, canvas 2D). Neutral specks drift and twinkle; near the pointer they light up teal, are nudged aside, and lit specks link with short teal threads that fade within about a second. Calmer (fewer, dimmer) on reading pages; one still picture under reduced motion; paused in hidden tabs; it never takes pointer events.
+- One background on every page: the warp grid (`WarpGrid.tsx`, canvas 2D). A faint 64px grid fading toward the edges; near the pointer (or a dragging finger) its lines bend inward like a gravity well and brighten toward teal, with a faint glow under the cursor, then spring back flat when the pointer leaves. It drifts slowly with scroll (parallax). Calmer (less pull, fainter lines) on reading pages; nothing redraws while nothing moves; one flat, still grid under reduced motion; paused in hidden tabs; it never takes pointer events.
 - Two shapes: the notched corner for controls and cards, the circle for nodes in a sequence.
 - A condensed display face (Saira Condensed) for titles and short caps labels; IBM Plex Sans for everything else.
 - Motion is feedback with a settled reduced-motion state; three signatures only (decode, signal pulses, node glow).
@@ -172,7 +172,7 @@ No layout scrolls horizontally at 320px; touch targets are at least 44px.
 
 ## Elevation & Depth
 
-Flat. Depth comes from the background's layers (signal dust, vignette), the Raised Surface tone on the few real objects, and glow on what is selected or aimed at. There are no drop shadows on resting cards. The hologram projector is the one place light is drawn as an effect (beam, glow, scanlines).
+Flat. Depth comes from the background's layers (warp grid, vignette), the Raised Surface tone on the few real objects, and glow on what is selected or aimed at. There are no drop shadows on resting cards. The hologram projector is the one place light is drawn as an effect (beam, glow, scanlines).
 
 ### Shadow Vocabulary
 - **Signal Glow** (`drop-shadow: 0 0 6–12px color-mix(in oklab, var(--color-accent) 40–60%, transparent)`): the primary button, the hovered back-to-top button, the scroll rail marker.

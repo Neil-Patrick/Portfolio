@@ -410,22 +410,22 @@ test("home shows the interactive background behind readable text; with reduced m
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 });
 
-test("every page has the signal dust background: full on Home, calm on the section pages", async ({ page }) => {
+test("every page has the warp grid background: full on Home, calm on the section pages", async ({ page }) => {
   for (const [path, intensity] of [["/about", "calm"], ["/projects", "calm"], ["/", "full"]] as const) {
     await page.goto(path);
-    const layer = page.locator('[data-bg="signal"]');
+    const layer = page.locator('[data-bg="grid"]');
     await expect(layer).toHaveAttribute("data-intensity", intensity);
     await expect(layer).toHaveCSS("position", "fixed");
-    await expect(layer.locator('[data-bg-canvas="signal"]')).toHaveCount(1);
+    await expect(layer.locator('[data-bg-canvas="grid"]')).toHaveCount(1);
   }
 });
 
-test("with full motion the signal dust animates and lights up where the pointer passes, without errors", async ({ page }) => {
+test("with full motion the grid bends toward the pointer and lights teal there, then stops redrawing when still, without errors", async ({ page }) => {
   const errors = collectErrors(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/about");
-  const canvas = page.locator('[data-bg-canvas="signal"]');
+  const canvas = page.locator('[data-bg-canvas="grid"]');
   await expect(canvas).toHaveCount(1);
   const pixels = () => canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
   await page.waitForTimeout(400);
@@ -434,7 +434,7 @@ test("with full motion the signal dust animates and lights up where the pointer 
   await page.mouse.move(900, 500, { steps: 12 });
   await page.waitForTimeout(300);
   expect(await pixels(), "it moves").not.toBe(before);
-  // Where the pointer passed, the dust turns teal (the accent), and nowhere else is teal at rest.
+  // Near the pointer, the bent lines turn teal (the accent).
   const teal = await canvas.evaluate((el) => {
     const c = el as HTMLCanvasElement;
     const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
@@ -442,7 +442,12 @@ test("with full motion the signal dust animates and lights up where the pointer 
     for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 40 && data[i + 1] > data[i] + 60) count++;
     return count;
   });
-  expect(teal, "teal where the pointer passed").toBeGreaterThan(0);
+  expect(teal, "teal where the pointer is").toBeGreaterThan(0);
+  // Once the well settles under a still pointer, nothing is redrawn.
+  await page.waitForTimeout(1500);
+  const settled = await pixels();
+  await page.waitForTimeout(500);
+  expect(await pixels(), "idle while nothing moves").toBe(settled);
   expect(errors, "console errors").toEqual([]);
 });
 
@@ -1693,4 +1698,16 @@ test("with reduced motion, hovering a heading or the main button starts no anima
   const send = page.locator("button.btn-primary");
   await send.hover();
   expect(await send.evaluate((el) => getComputedStyle(el, "::before").transitionDuration)).toBe("0s");
+});
+
+test("selecting a technology keeps its group's header line teal", async ({ page }) => {
+  await page.goto("/technologies");
+  const group = page.locator("section.hover-hairline").first();
+  const line = group.locator("[data-hairline]");
+  await page.mouse.move(0, 0);
+  await expect(line).toHaveCSS("background-size", "0px 100%");
+  await group.getByRole("button").first().click();
+  await page.mouse.move(0, 0);
+  await expect(group).toHaveAttribute("data-active", "true");
+  await expect(line).toHaveCSS("background-size", "100% 100%");
 });
