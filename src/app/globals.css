@@ -240,7 +240,7 @@
 
 /* ==========================================================================
    Home landing and loading screen.
-   - load-fade, live-pulse: small load-time helpers (Landing.tsx, NameHero.tsx).
+   - load-fade, live-pulse, cue-bob: small load-time helpers (Landing.tsx, NameHero.tsx).
    - System check (used by the loading screen): rows print in, one every
      --row-step after --row-start; numbers count up in CSS alone; a progress
      bar fills; a cursor blinks.
@@ -300,6 +300,11 @@
     scale: 0.7;
   }
 }
+@keyframes cue-bob {
+  50% {
+    translate: 0 0.25rem;
+  }
+}
 /* The Spotify block's signal bars (OnAirStatus in src/components/about/spotify/shared.tsx). */
 @keyframes eq-bounce {
   0%,
@@ -357,6 +362,9 @@
   }
   .live-pulse {
     animation: live-pulse 2s ease-in-out infinite;
+  }
+  .cue-bob {
+    animation: cue-bob 1.6s ease-in-out infinite;
   }
   .eq-bar {
     transform-origin: bottom;
@@ -1199,25 +1207,6 @@
     transparent
   );
 }
-/* Explore as a tuning dial: hover or focus turns the bezel's ticks a notch (like changing
-   the channel), lights the knob's edge and nudges the arrow down; pressing turns it further. */
-.tuning-dial-ticks {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-}
-.tuning-dial:is(:hover, :focus-visible) .tuning-dial-ticks {
-  rotate: 45deg;
-}
-.tuning-dial:active .tuning-dial-ticks {
-  rotate: 120deg;
-}
-.tuning-dial:is(:hover, :focus-visible) .tuning-dial-knob {
-  stroke: var(--color-accent);
-  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--color-accent) 45%, transparent));
-}
-.tuning-dial:is(:hover, :focus-visible) .tuning-dial-arrow {
-  color: var(--color-accent);
-}
 @keyframes tv-tune-in {
   0% {
     opacity: 0;
@@ -1295,17 +1284,6 @@
   }
   .tv-stage[data-tuned] .tv-roll {
     animation: tv-roll 1.3s linear 150ms;
-  }
-  .tuning-dial-ticks {
-    transition: rotate 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .tuning-dial-arrow {
-    transition:
-      translate 250ms var(--ease-out-soft),
-      color 200ms ease-out;
-  }
-  .tuning-dial:is(:hover, :focus-visible) .tuning-dial-arrow {
-    translate: 0 3px;
   }
 }
 

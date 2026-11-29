@@ -18,8 +18,9 @@ export function Landing() {
   const { headline, primaryCta, secondaryCta } = site.landing;
 
   return (
-    <section id="intro" aria-label="Introduction" className="relative flex min-h-svh flex-col justify-center overflow-hidden">
-      <div className="container-page grid items-center gap-12 pt-12 pb-24 lg:grid-cols-2 lg:gap-16">
+    // One screen like every other section (the window under the header, even padding), so it centres in what you see.
+    <section id="intro" aria-label="Introduction" className="screen-section relative overflow-hidden">
+      <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         {/* The column is a size container, so the headline scales to fit it. */}
         <div className="@container" data-landing-column>
           <p className="font-display text-landing font-bold">
