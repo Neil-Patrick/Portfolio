@@ -1,29 +1,17 @@
-"use client";
-
-import { useMotionValueEvent, useScroll } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { site } from "@/content/site";
 import { CompassMenu } from "./nav/CompassMenu";
 
 /**
- * Top bar: the NP logo (home link) and the compass that opens the
- * site navigation (same at every screen size). Transparent at the top of the
- * page, so the home hero runs edge to edge; once scrolled it becomes a blurred
- * surface.
+ * Top bar: the NP logo (home link) and the compass that opens the site
+ * navigation (same at every screen size). Always transparent, with no bar or
+ * blur behind it, so the page runs edge to edge; the logo and compass simply
+ * float at the top while the page scrolls under them.
  */
 export function SiteHeader() {
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 8));
-
   return (
-    <header
-      className={`sticky top-0 z-20 transition-colors duration-300 ${
-        scrolled ? "bg-canvas/85 backdrop-blur-md" : "bg-transparent"
-      }`}
-    >
+    <header className="sticky top-0 z-20">
       <div className="container-page flex h-header items-center justify-between gap-4">
         <Link href="/" aria-label={`${site.name}, home`} className="inline-flex min-h-11 min-w-11 items-center">
           {/* The NP mark alone; the link's label carries the name for screen readers. */}
