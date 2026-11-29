@@ -13,11 +13,7 @@ const SAFETY_MS = 6900;
 
 /** Warms up what's heavy while the loader plays, so the page feels instant after it. */
 function preload(router: ReturnType<typeof useRouter>) {
-  const tasks: Promise<unknown>[] = [
-    // The wave background's three.js scene (its own chunk).
-    import("../background/WaveLines"),
-    document.fonts?.ready ?? Promise.resolve(),
-  ];
+  const tasks: Promise<unknown>[] = [document.fonts?.ready ?? Promise.resolve()];
   // The landing's hologram avatar, so it can project in the moment the loader clears.
   const avatar = new Image();
   avatar.src = site.avatar.holo;

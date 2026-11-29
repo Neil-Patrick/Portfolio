@@ -390,29 +390,60 @@ test("on a phone, the usage panel opens under the selected technology's group", 
 
 /* ---------- Behaviour: motion, hero, GitHub ---------- */
 
-test("home shows the wave background (animated or static) behind readable text", async ({ page }) => {
+test("home shows the interactive background behind readable text; with reduced motion it is one still picture", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const layer = page.locator('[data-bg="waves"]');
+  const layer = page.locator("[data-bg]");
   await expect(layer).toHaveCSS("position", "fixed");
   await expect(layer).toHaveCSS("pointer-events", "none");
-  // Tests run with reduced motion, so only the static lines show (no 3D download).
-  await expect(layer.locator('[data-bg-fallback="waves"] path')).toHaveCount(6);
-  await expect(layer.locator("canvas")).toHaveCount(0);
+  const canvas = layer.locator("canvas");
+  await expect(canvas).toHaveCount(1);
+  // Reduced motion (the tests' default): drawn once, then nothing changes.
+  const pixels = () => canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL().length);
+  const first = await pixels();
+  await page.mouse.move(700, 400, { steps: 8 });
+  await page.waitForTimeout(600);
+  expect(await pixels(), "still under reduced motion").toBe(first);
   await expect(page.locator("#home").getByRole("heading", { level: 1 })).toHaveAccessibleName("Neil Patrick Pajadan");
   const axe = await new AxeBuilder({ page }).include("#home").withTags(["wcag2aa"]).analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 });
 
-test("every page has the signal-line background: full on Home, calm on the section pages", async ({ page }) => {
-  for (const [path, intensity, lines] of [["/about", "calm", 4], ["/projects", "calm", 4], ["/", "full", 6]] as const) {
+test("every page has the signal dust background: full on Home, calm on the section pages", async ({ page }) => {
+  for (const [path, intensity] of [["/about", "calm"], ["/projects", "calm"], ["/", "full"]] as const) {
     await page.goto(path);
-    const layer = page.locator('[data-bg="waves"]');
+    const layer = page.locator('[data-bg="signal"]');
     await expect(layer).toHaveAttribute("data-intensity", intensity);
     await expect(layer).toHaveCSS("position", "fixed");
-    await expect(layer.locator('[data-bg-fallback="waves"] path')).toHaveCount(lines);
+    await expect(layer.locator('[data-bg-canvas="signal"]')).toHaveCount(1);
   }
+});
+
+test("with full motion the signal dust animates and lights up where the pointer passes, without errors", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/about");
+  const canvas = page.locator('[data-bg-canvas="signal"]');
+  await expect(canvas).toHaveCount(1);
+  const pixels = () => canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  await page.waitForTimeout(400);
+  const before = await pixels();
+  await page.mouse.move(400, 300);
+  await page.mouse.move(900, 500, { steps: 12 });
+  await page.waitForTimeout(300);
+  expect(await pixels(), "it moves").not.toBe(before);
+  // Where the pointer passed, the dust turns teal (the accent), and nowhere else is teal at rest.
+  const teal = await canvas.evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 40 && data[i + 1] > data[i] + 60) count++;
+    return count;
+  });
+  expect(teal, "teal where the pointer passed").toBeGreaterThan(0);
+  expect(errors, "console errors").toEqual([]);
 });
 
 test("GitHub section (About page) shows live stats or the documented fallback", async ({ page }) => {
@@ -458,8 +489,8 @@ test("with full motion: home animates, scrolls, and hovers without errors", asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(1500); // hero entrance + wave scene start
-  await expect(page.locator('[data-bg-canvas="waves"], [data-bg-fallback="waves"]').first()).toBeAttached();
+  await page.waitForTimeout(1500); // hero entrance + background start
+  await expect(page.locator("[data-bg] canvas")).toBeAttached();
 
   // Scroll the whole page so every reveal, counter, and heatmap runs.
   for (let i = 0; i < 12; i++) {

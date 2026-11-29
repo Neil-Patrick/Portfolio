@@ -1920,16 +1920,8 @@
   transition: filter 250ms var(--ease-out-soft);
 }
 
-/* The site background's static layers (src/components/background/PageBackground.tsx):
-   a faint 64px grid that fades out toward the edges, and a vignette that
-   darkens the corners so the middle of the page reads cleanest. */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 75%);
-}
+/* The site background's vignette (src/components/background/PageBackground.tsx), over the
+   signal dust: it darkens the corners so the middle of the page reads cleanest. */
 .bg-vignette {
   background: radial-gradient(ellipse at 50% 45%, transparent 55%, color-mix(in oklab, var(--color-canvas) 85%, transparent) 100%);
 }
