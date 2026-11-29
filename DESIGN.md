@@ -47,8 +47,8 @@ rounded:
 spacing:
   header: "4rem"
   hud-notch: "0.75rem"
-  gutter: "clamp(1rem, 5vw, 6rem)"
-  page-max: "110rem"
+  gutter: "clamp(1.25rem, 5.5vw, 6rem)"
+  page-max: "98rem"
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
@@ -160,7 +160,7 @@ A near-neutral charcoal palette with a single teal signal. Every text pair is ch
 
 ## Layout
 
-One wide container (max 110rem, fluid gutters `clamp(1rem, 5vw, 6rem)`), a 4rem sticky header that stays transparent (the logo and compass float over the page, no bar or blur); from `lg` up the logo sits on the left side rail and the compass, scroll gauge or rail and back-to-top button on the right one (`--spacing-rail`: centred in the margins beside the content column, so they never sit over content), Tailwind's default breakpoints, mobile first.
+One centred column (max 98rem including its fluid gutters `--spacing-gutter: clamp(1.25rem, 5.5vw, 6rem)`, so large screens keep generous margins either side), a 4rem sticky header that stays transparent (the logo and compass float over the page, no bar or blur); from `lg` up the logo sits on the left side rail and the compass, scroll gauge or rail and back-to-top button on the right one (`--spacing-rail`: centred in the margins beside the content column, so they never sit over content), Tailwind's default breakpoints, mobile first.
 
 - **Page opening:** a 3rem teal rule, the decoding title, the lead sentence, then content directly on the background. No page panel.
 - **One section per screen** (`screen-section`, `--spacing-screen`): every section is at least the window's height under the header, its content centred vertically with generous room above and below, so each reads on its own and nothing feels stacked. Taller content simply runs longer; a screen whose optional content renders nothing (Spotify unset) disappears. Section pages open with the title and first content on one screen, then one screen per part (`SectionPage`'s `after`, `<Screen>`): About (bio, console, Spotify), Projects (one project each), Credentials (carousel and detail, then Browse by Field). Home: Name, Intro, Projects. Sections are separated by space and hairlines, not boxes. Home sections get a visible title like the pages.
