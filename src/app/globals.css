@@ -1199,14 +1199,24 @@
     transparent
   );
 }
-.tv-explore-sweep {
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    color-mix(in oklab, var(--color-accent) 22%, transparent) 50%,
-    transparent 70%
-  );
-  transform: translateX(-110%);
+/* Explore as a tuning dial: hover or focus turns the bezel's ticks a notch (like changing
+   the channel), lights the knob's edge and nudges the arrow down; pressing turns it further. */
+.tuning-dial-ticks {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.tuning-dial:is(:hover, :focus-visible) .tuning-dial-ticks {
+  rotate: 45deg;
+}
+.tuning-dial:active .tuning-dial-ticks {
+  rotate: 120deg;
+}
+.tuning-dial:is(:hover, :focus-visible) .tuning-dial-knob {
+  stroke: var(--color-accent);
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--color-accent) 45%, transparent));
+}
+.tuning-dial:is(:hover, :focus-visible) .tuning-dial-arrow {
+  color: var(--color-accent);
 }
 @keyframes tv-tune-in {
   0% {
@@ -1286,11 +1296,16 @@
   .tv-stage[data-tuned] .tv-roll {
     animation: tv-roll 1.3s linear 150ms;
   }
-  .tv-explore:is(:hover, :focus-visible) .tv-explore-label {
-    animation: intro-ignite 420ms steps(1, end);
+  .tuning-dial-ticks {
+    transition: rotate 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .tv-explore:is(:hover, :focus-visible) .tv-explore-sweep {
-    animation: scan-band 700ms var(--ease-out-soft);
+  .tuning-dial-arrow {
+    transition:
+      translate 250ms var(--ease-out-soft),
+      color 200ms ease-out;
+  }
+  .tuning-dial:is(:hover, :focus-visible) .tuning-dial-arrow {
+    translate: 0 3px;
   }
 }
 

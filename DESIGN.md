@@ -257,7 +257,7 @@ Home opens on a screen of its own holding only the name (`NameHero.tsx`, `NameTu
 - **Tune-in:** the name is seven horizontal scanline slices that drift in from the side with a teal/magenta colour split and lock into place as the loader clears, while a faint interference band rolls past.
 - **Pointer:** it detunes the slices near it (they shear and split), and they spring back when it leaves. A tap re-tunes the whole name, and one slice glitches for a beat every few seconds.
 - **Heading:** the h1 holds the name once (transparent text that sets the size); the slices are decorative copies over it.
-- **Explore:** a channel-style button (`CH 01 | Explore ↓`) whose label flickers and gets a scan band on hover or focus.
+- **Explore:** a tuning dial, not a box. A round knob with a ticked bezel (the teal tick marks the channel) and a down arrow, "Explore" under it; the whole dial is the link to the landing. On hover or focus the bezel turns a notch with a springy snap, like changing the channel, the knob's edge glows teal and the arrow nudges down; pressing turns it further.
 - **Reduced motion:** the name is simply shown. Neil plans more for this section. The landing is the second screen; its headline decode and the projector's project-in wait until it is scrolled into view. Open to Work is a projected HUD chip on its own line under the two actions (`AvailabilityChip.tsx`, globals.css "Open to Work chip"):
 - **Look:** a translucent teal plate with scanlines, a dashed ring round a pulsing dot, the notched edge.
 - **Link:** it goes to the "Let's Build" call to action.
