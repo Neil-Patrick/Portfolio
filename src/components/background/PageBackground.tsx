@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/lib/use-page-path";
 import { PulseGrid } from "./PulseGrid";
 import type { Intensity } from "./useCanvasLoop";
 
@@ -15,7 +15,7 @@ import type { Intensity } from "./useCanvasLoop";
  */
 export function PageBackground() {
   const reduceMotion = Boolean(useReducedMotion());
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const intensity: Intensity = pathname === "/" ? "full" : "calm";
 
   return (

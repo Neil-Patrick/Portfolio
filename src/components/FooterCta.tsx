@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Mail } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/lib/use-page-path";
 import { useEffect, useState } from "react";
 import { getSection, site } from "@/content/site";
 import { NEW_TAB_NOTE, linkTarget } from "@/lib/links";
@@ -26,7 +26,7 @@ const secondary =
  * centred on a full screen of its own with a large heading.
  */
 export function FooterCta() {
-  const onContactPage = usePathname() === contact.href;
+  const onContactPage = usePagePath() === contact.href;
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   // "Copied" turns back into "Copy Email" after a moment.

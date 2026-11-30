@@ -1705,3 +1705,20 @@ test("selecting a technology keeps its group's header line teal", async ({ page 
   await expect(group).toHaveAttribute("data-active", "true");
   await expect(line).toHaveCSS("background-size", "100% 100%");
 });
+
+test("components read the page path through usePagePath, so Home matches on server and browser (Vercel prerenders it as /index)", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.tsx?$/.test(name) && !path.replaceAll("\\", "/").endsWith("src/lib/use-page-path.ts")) {
+        if (/\busePathname\b/.test(readFileSync(path, "utf8"))) offenders.push(path);
+      }
+    }
+  };
+  walk("src");
+  expect(offenders, "use usePagePath() from src/lib/use-page-path.ts instead of usePathname()").toEqual([]);
+});

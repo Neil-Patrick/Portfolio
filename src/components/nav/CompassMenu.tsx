@@ -4,7 +4,8 @@ import { useLenis } from "lenis/react";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePagePath } from "@/lib/use-page-path";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { sections } from "@/content/site";
 import { EASE_OUT_SOFT } from "@/lib/motion";
@@ -30,7 +31,7 @@ export function CompassMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Drives the dial's content; the dialog itself closes after the exit animation.
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const lenis = useLenis();
 
   const current = Math.max(

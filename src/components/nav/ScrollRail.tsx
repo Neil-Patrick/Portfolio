@@ -2,7 +2,7 @@
 
 import { useLenis } from "lenis/react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/lib/use-page-path";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { homeIndex } from "@/content/site";
 import { RingMark } from "../RingNode";
@@ -22,7 +22,7 @@ const RAIL = "clamp(10rem, 34vh, 20rem)";
  * don't scroll, and below `lg`, where it would crowd the content.
  */
 export function ScrollRail() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   if (pathname === "/") return <DepthGauge items={homeIndex} />;
   return <ProgressRail key={pathname} />;
 }
