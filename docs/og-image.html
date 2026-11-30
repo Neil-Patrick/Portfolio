@@ -1,36 +1,25 @@
-<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Saira+Condensed:wght@600;700&display=block" rel="stylesheet">
-<style>
-*{margin:0;box-sizing:border-box}
-html,body{width:1200px;height:630px;background:#0b0c0e;overflow:hidden}
-.stage{position:relative;width:1200px;height:630px}
-.grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(242,244,245,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(242,244,245,.07) 1px,transparent 1px);background-size:64px 64px;background-position:24px 27px;-webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 25%,transparent 78%)}
-.pulses{position:absolute;inset:0}
-.glow{position:absolute;left:50%;top:40%;width:760px;height:460px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(79,209,193,.13),transparent 65%)}
-.scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
-.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(11,12,14,.9) 100%)}
-.logo{position:absolute;left:50%;top:44px;transform:translateX(-50%);filter:drop-shadow(0 0 10px rgba(79,209,193,.45)) drop-shadow(0 0 28px rgba(79,209,193,.22))}
-.text{position:absolute;left:0;right:0;top:418px;text-align:center}
-h1{font:700 76px/1 "Saira Condensed",sans-serif;color:#f2f4f5;letter-spacing:.005em}
-p{margin-top:16px;font:400 26px/1.3 "IBM Plex Sans",sans-serif;color:#9a9fa6}
-.rule{width:56px;height:3px;background:#4fd1c1;margin:0 auto 22px}
-</style></head><body><div class="stage">
-<div class="grid"></div>
-<svg class="pulses" viewBox="0 0 1200 630"><defs>
-<linearGradient id="p1" x1="1" x2="0"><stop offset="0" stop-color="#4fd1c1" stop-opacity=".9"/><stop offset="1" stop-color="#4fd1c1" stop-opacity="0"/></linearGradient>
-<linearGradient id="p2" y1="1" y2="0" x1="0" x2="0"><stop offset="0" stop-color="#4fd1c1" stop-opacity=".8"/><stop offset="1" stop-color="#4fd1c1" stop-opacity="0"/></linearGradient></defs>
-<path d="M88 155.5 H216.5 V219" stroke="url(#p2)" stroke-width="1.6" fill="none"/><circle cx="216.5" cy="219" r="2.2" fill="#4fd1c1"/><circle cx="216.5" cy="219" r="7" fill="#4fd1c1" opacity=".18"/>
-<path d="M1112 347.5 H984.5" stroke="url(#p1)" stroke-width="1.6" fill="none"/><circle cx="984.5" cy="347.5" r="2.2" fill="#4fd1c1"/><circle cx="984.5" cy="347.5" r="7" fill="#4fd1c1" opacity=".18"/>
-</svg>
-<div class="glow"></div>
-<svg class="logo" width="414" height="320" viewBox="80 120 352 272">
-<defs><clipPath id="band"><rect x="80" y="200" width="352" height="68"/></clipPath>
-<g id="np"><polygon points="96,164 124,136 152,136 152,376 96,376"/><polygon points="106.5,153.5 124,136 152,136 296,376 240,376"/><rect x="240" y="136" width="56" height="240"/><path fill-rule="evenodd" d="M296,136 H384 L416,168 V248 L384,280 H296 Z M296,192 H360 V224 H296 Z"/></g></defs>
-<use href="#np" fill="#f2f3f5" stroke="#4fd1c1" stroke-width="1.6" stroke-linejoin="round"/>
-<g clip-path="url(#band)"><use href="#np" fill="#c2ebe4"/></g>
-<path fill="#5ee6d6" transform="translate(376,336) scale(34)" d="M0,-1 Q0,0 1,0 Q0,0 0,1 Q0,0 -1,0 Q0,0 0,-1 Z"/>
-</svg>
-<div class="scan"></div>
-<div class="text"><div class="rule"></div><h1>Neil Patrick Pajadan</h1><p>Computer Science student building web apps, moving toward data and AI</p></div>
-<div class="vignette"></div>
-</div></body></html>
+<!doctype html>
+<!-- Source of the link-preview image (src/app/opengraph-image.png and twitter-image.png):
+     the NP logo alone, centred on the site's canvas colour. Screenshot at 1200x630 and
+     replace both PNGs. Centred so square crops (some chat apps) keep the whole logo. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { margin: 0; }
+      html, body { width: 1200px; height: 630px; background: #0b0c0e; overflow: hidden; }
+      body { display: grid; place-items: center; }
+    </style>
+  </head>
+  <body>
+    <svg width="440" height="340" viewBox="80 120 352 272" aria-hidden="true">
+      <g fill="#f2f3f5">
+        <polygon points="96,164 124,136 152,136 152,376 96,376" />
+        <polygon points="106.5,153.5 124,136 152,136 296,376 240,376" />
+        <rect x="240" y="136" width="56" height="240" />
+        <path fill-rule="evenodd" d="M296,136 H384 L416,168 V248 L384,280 H296 Z M296,192 H360 V224 H296 Z" />
+      </g>
+      <path fill="#5ee6d6" transform="translate(376,336) scale(34)" d="M0,-1 Q0,0 1,0 Q0,0 0,1 Q0,0 -1,0 Q0,0 0,-1 Z" />
+    </svg>
+  </body>
+</html>
