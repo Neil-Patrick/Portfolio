@@ -29,6 +29,17 @@ export const metadata: Metadata = {
   // Section pages set `title: "About"` etc. and get "About | [Your Name]".
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.description,
+  // Link previews (Messenger, LinkedIn, Discord, X...): the share image is
+  // src/app/opengraph-image.png (and twitter-image.png), made from docs/og-image.html.
+  metadataBase: new URL(site.url),
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    title: site.name,
+    description: site.description,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: site.name, description: site.description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

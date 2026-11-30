@@ -6,6 +6,8 @@
 export const site = {
   name: "Neil Patrick Pajadan",
   role: "Computer Science student specializing in Intelligent Systems",
+  /** The live site's address: makes link previews (the share image) absolute URLs. */
+  url: "https://pajadan-portfolio.vercel.app",
   intro:
     "I'm a Computer Science student at Laguna State Polytechnic University, graduating in 2027. I build web apps with TypeScript and Next.js, and I'm moving toward data and AI work.",
   description:

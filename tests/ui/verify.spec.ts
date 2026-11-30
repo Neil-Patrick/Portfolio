@@ -1722,3 +1722,19 @@ test("components read the page path through usePagePath, so Home matches on serv
   walk("src");
   expect(offenders, "use usePagePath() from src/lib/use-page-path.ts instead of usePathname()").toEqual([]);
 });
+
+test("every page has a link preview: the 1200x630 share image (absolute URL that loads), title and description", async ({ page, request }) => {
+  for (const path of ["/", "/about", "/projects"]) {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    // Absolute: the live domain in production builds (site.url); development points at localhost.
+    expect(image, `${path} og:image`).toMatch(/^https?:\/\/[^/]+\/opengraph-image\.png/);
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", site.name);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    // The image itself, from this server (the tag points at the live domain).
+    const response = await request.get(new URL(image!).pathname);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
+});
