@@ -1723,7 +1723,7 @@ test("components read the page path through usePagePath, so Home matches on serv
   expect(offenders, "use usePagePath() from src/lib/use-page-path.ts instead of usePathname()").toEqual([]);
 });
 
-test("every page has a link preview: the 1200x630 share image (absolute URL that loads), title and description", async ({ page, request }) => {
+test("every page has a link preview: the 1200x630 share image (absolute URL that loads) and the title, with no description text", async ({ page, request }) => {
   for (const path of ["/", "/about", "/projects"]) {
     await page.goto(path);
     const image = await page.locator('meta[property="og:image"]').getAttribute("content");
@@ -1733,8 +1733,26 @@ test("every page has a link preview: the 1200x630 share image (absolute URL that
     await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", site.name);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    // No description anywhere (Neil's choice): previews show just the image and the name.
+    await expect(page.locator('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')).toHaveCount(0);
     // The image itself, from this server (the tag points at the live domain).
     const response = await request.get(new URL(image!).pathname);
     expect(response.headers()["content-type"]).toBe("image/png");
   }
+});
+
+test("the name on Home is a hologram: scanlined teal-white letters with a rising band, still under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const letters = page.locator(".tv-slice-text").first();
+  await expect(letters).toHaveCSS("background-clip", "text");
+  await expect(letters).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+  await expect.poll(() => letters.evaluate((el) => getComputedStyle(el).animationName)).toContain("holo-name-band");
+  // The real heading stays the name for screen readers.
+  await expect(page.locator("#home").getByRole("heading", { level: 1 })).toHaveAccessibleName(site.name);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(letters).toHaveCSS("background-clip", "text");
+  expect(await letters.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });
