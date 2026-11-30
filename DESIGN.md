@@ -262,7 +262,7 @@ A full screen, centred: a teal rule, "Let's Build Something" large, the lead, th
 ### Name screen and Open to Work chip
 Home opens on a screen of its own holding only the name (`NameHero.tsx`, `NameTuner.tsx`, globals.css "TV tuning"): the page's h1, large (`--text-name`, sized to the page width) and centred. It picks up the loader's TV switch-off by tuning in like a channel:
 - **Tune-in:** the name is seven horizontal scanline slices that drift in from the side with a teal/magenta colour split and lock into place as the loader clears, while a faint interference band rolls past.
-- **Hologram:** the letters are projected like the landing's avatar: translucent teal-white with fine scanlines inside them, a soft teal glow, a teal scan band rising through them every few seconds, and the avatar's occasional flicker (on its own offset). Under reduced motion the look stays, still.
+- **Hologram:** the letters are projected like the landing's avatar: translucent teal-white with fine scanlines inside them, a soft teal glow, and the avatar's occasional flicker (on its own offset). Under reduced motion the look stays, still.
 - **Pointer:** it detunes the slices near it (they shear and split), and they spring back when it leaves. A tap re-tunes the whole name, and one slice glitches for a beat every few seconds.
 - **Heading:** the h1 holds the name once (transparent text that sets the size); the slices are decorative copies over it.
 - **Scroll cue:** no button, just a small "Scroll" label with a bobbing chevron at the foot of the screen, down to the landing. The landing is a `screen-section` like every other section, so after the jump it centres in the window under the header.

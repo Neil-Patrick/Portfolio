@@ -1741,13 +1741,15 @@ test("every page has a link preview: the 1200x630 share image (absolute URL that
   }
 });
 
-test("the name on Home is a hologram: scanlined teal-white letters with a rising band, still under reduced motion", async ({ page }) => {
+test("the name on Home is a hologram: scanlined teal-white letters that flicker, still under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const letters = page.locator(".tv-slice-text").first();
   await expect(letters).toHaveCSS("background-clip", "text");
   await expect(letters).toHaveCSS("color", "rgba(0, 0, 0, 0)");
-  await expect.poll(() => letters.evaluate((el) => getComputedStyle(el).animationName)).toContain("holo-name-band");
+  // No scan band moving through the letters (Neil removed it).
+  expect(await letters.evaluate((el) => getComputedStyle(el).backgroundImage.match(/gradient\(/g)?.length)).toBe(2);
+  await expect.poll(() => page.locator(".tv-name").evaluate((el) => getComputedStyle(el).animationName)).toContain("holo-flicker");
   // The real heading stays the name for screen readers.
   await expect(page.locator("#home").getByRole("heading", { level: 1 })).toHaveAccessibleName(site.name);
 

@@ -1476,14 +1476,7 @@
   translate: calc(var(--tv-dx) * 1px) 0;
 }
 /* Hologram (the projected avatar's look): each slice's letters are filled, through
-   background-clip, with fine dark scanlines over a scan band over a translucent
-   teal-white gradient. Every slice spans the whole name box (it's only clipped to its
-   band), so the band reads as one band rising through all of them. */
-@property --holo-band {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 150%;
-}
+   background-clip, with fine dark scanlines over a translucent teal-white gradient. */
 .tv-slice-text {
   translate: calc((var(--tune) + var(--glitch)) * 1px) 0;
   color: transparent;
@@ -1491,24 +1484,13 @@
     repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-canvas) 55%, transparent) 0 1px, transparent 1px 3px),
     linear-gradient(
       to bottom,
-      transparent,
-      color-mix(in oklab, var(--color-accent) 92%, white) 50%,
-      transparent
-    ),
-    linear-gradient(
-      to bottom,
       color-mix(in oklab, var(--color-ink) 88%, var(--color-accent)),
       color-mix(in oklab, var(--color-ink) 55%, var(--color-accent))
     );
   background-size:
     100% 3px,
-    100% 24%,
     100% 100%;
-  background-position:
-    0 0,
-    0 var(--holo-band),
-    0 0;
-  background-repeat: repeat, no-repeat, no-repeat;
+  background-repeat: repeat, no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   /* The colour split: text shadows paint over a background-clipped fill, so they fade
@@ -1523,14 +1505,6 @@
 /* The projector's soft teal glow around the whole name. */
 .tv-name {
   filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 35%, transparent));
-}
-@keyframes holo-name-band {
-  0% {
-    --holo-band: 150%;
-  }
-  100% {
-    --holo-band: -50%;
-  }
 }
 .tv-roll {
   height: 22%;
@@ -1615,9 +1589,7 @@
   .tv-stage[data-tuned] .tv-slice-text {
     animation:
       tv-tune-in 700ms steps(16, end) var(--tune-delay) backwards,
-      tv-idle-glitch 7s steps(1, end) calc(var(--tune-delay) + var(--idle-delay)) infinite,
-      /* The same delay for every slice, so the band stays one band. */
-      holo-name-band 4.8s linear 1.2s infinite;
+      tv-idle-glitch 7s steps(1, end) calc(var(--tune-delay) + var(--idle-delay)) infinite;
   }
   /* The avatar's flicker, on its own offset so the two don't flicker together. */
   .tv-stage[data-tuned] .tv-name {
