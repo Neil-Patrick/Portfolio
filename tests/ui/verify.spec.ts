@@ -1286,15 +1286,17 @@ test("home project cards: each shows its thumbnail inside the link, scan-wipes i
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const section = page.locator("#projects");
+  // Every card holds its thumbnail inside its link (the cards not in the middle are inert, so look in the DOM).
   for (const project of projects.filter((p) => p.images?.length)) {
-    const card = section.getByRole("link", { name: new RegExp(project.name) });
-    await expect(card.getByRole("img", { name: project.images![0].alt })).toBeAttached();
+    const card = section.locator(`a.project-card[href="/projects#${project.id}"]`);
+    await expect(card.locator(".scan-image img")).toHaveAttribute("alt", project.images![0].alt);
   }
   await expect(section.locator(".scan-image[data-shown]"), "not before it is seen").toHaveCount(0);
   await section.evaluate((el) => el.scrollIntoView());
-  await expect(section.locator(".scan-image[data-shown]")).toHaveCount(projects.filter((p) => p.images?.length).length);
+  // The middle card and the one peeking beside it.
+  await expect.poll(() => section.locator(".scan-image[data-shown]").count()).toBeGreaterThanOrEqual(2);
 
-  const card = section.locator("a.project-card").first();
+  const card = section.locator("[data-active] a.project-card");
   const img = card.locator(".scan-image img");
   await page.waitForTimeout(1500);
   const rest = await transformOf(img);
@@ -1304,6 +1306,85 @@ test("home project cards: each shows its thumbnail inside the link, scan-wipes i
   await expect.poll(() => transformOf(img), { message: "zooms on hover" }).not.toBe(rest);
   await expect.poll(() => tag.evaluate((el) => Number(getComputedStyle(el).opacity)), { message: "View Project tag" }).toBeGreaterThan(0.9);
   expect(errors, "console errors").toEqual([]);
+});
+
+test("home projects carousel: rotates on its own, pauses on hover and with the Pause button, moves by arrows, dots, keys and swipe", async ({ page }) => {
+  const { projects } = await import("../../src/content/projects");
+  const errors = collectErrors(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.install();
+  await page.goto("/");
+  const carousel = page.getByRole("region", { name: "Highlighted projects" });
+  await expect(carousel).toHaveAttribute("aria-roledescription", "carousel");
+  const slides = carousel.locator('[aria-roledescription="slide"]');
+  await expect(slides).toHaveCount(projects.length);
+  const active = () => carousel.locator("[data-active]").getAttribute("aria-label");
+  await expect.poll(active).toBe(`1 of ${projects.length}: ${projects[0].name}`);
+  // Only the middle card can be reached: the others are inert (their links can't take focus).
+  await expect(carousel.locator("[data-active] a.project-card")).toHaveAttribute("href", `/projects#${projects[0].id}`);
+  const peekLink = carousel.locator('[aria-roledescription="slide"]:not([data-active]) a.project-card').first();
+  await expect(peekLink.locator("xpath=ancestor::*[@inert]")).toHaveCount(1);
+  expect(await peekLink.evaluate((el) => (el.focus(), document.activeElement === el))).toBe(false);
+
+  // Scrolled into view (and the pointer elsewhere), it moves on by itself after 6s.
+  await page.locator("#projects").evaluate((el) => el.scrollIntoView());
+  await page.mouse.move(5, 5);
+  await page.clock.runFor(6500);
+  await expect.poll(active).toBe(`2 of ${projects.length}: ${projects[1].name}`);
+
+  // Hovering pauses it.
+  await carousel.locator("[data-active]").hover();
+  await page.clock.runFor(8000);
+  await expect.poll(active).toContain("2 of");
+  await page.mouse.move(5, 5);
+
+  // Pause stops it for good; Play starts it again.
+  const toggle = carousel.locator("[data-carousel-toggle]");
+  await toggle.click();
+  await expect(toggle).toHaveText(/Play/);
+  await page.mouse.move(5, 5);
+  await page.clock.runFor(13000);
+  await expect.poll(active).toContain("2 of");
+
+  // Arrows, dots and keys (wrapping round at the ends).
+  await carousel.getByRole("button", { name: "Next project" }).click();
+  await expect.poll(active).toContain("3 of");
+  await carousel.getByRole("button", { name: "Next project" }).click();
+  await expect.poll(active).toContain("1 of");
+  await carousel.getByRole("button", { name: `Show project 3: ${projects[2].name}` }).click();
+  await expect.poll(active).toContain("3 of");
+  await expect(carousel.getByRole("button", { name: `Show project 3: ${projects[2].name}` })).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(active).toContain("2 of");
+  await expect(carousel.locator("p[aria-live]")).toHaveAttribute("aria-live", "polite");
+
+  // A mouse drag to the left moves to the next one, without following the card's link.
+  const box = (await carousel.locator("[data-active]").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 - i * 20, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect.poll(active).toContain("3 of");
+  await expect(page).toHaveURL(/\/$/);
+  expect(errors, "console errors").toEqual([]);
+});
+
+test("home projects carousel: still under reduced motion (starts paused, Play available), and fits a phone", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.clock.install();
+  await page.goto("/");
+  const carousel = page.getByRole("region", { name: "Highlighted projects" });
+  await page.locator("#projects").evaluate((el) => el.scrollIntoView());
+  await expect(carousel.locator("[data-carousel-toggle]")).toHaveText(/Play/);
+  await page.clock.runFor(13000);
+  await expect(carousel.locator("[data-active]")).toHaveAttribute("aria-label", /^1 of/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  for (const button of await carousel.getByRole("button").all()) {
+    const b = (await button.boundingBox())!;
+    expect(Math.min(b.width, b.height), "touch target").toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("home project cards and the Projects page images: shown at once with reduced motion, no animations, and no horizontal scroll on a phone", async ({ page }) => {

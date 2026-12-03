@@ -27,7 +27,7 @@ export function Section({ id, title, href, cta, children }: SectionProps) {
   const headingId = `${id}-heading`;
   return (
     <section id={id} aria-labelledby={headingId} className="screen-section">
-      <Reveal className="container-page grid gap-8">
+      <Reveal className="container-page grid grid-cols-[minmax(0,1fr)] gap-8">
         {/* Hovering the heading stretches its rule and flickers it once (hover-heading). */}
         <RevealItem className="hover-heading w-fit">
           <span aria-hidden data-rule className="mb-5 block h-0.5 w-12 bg-accent" />

@@ -245,9 +245,12 @@ The site's scrollbar on every page (desktop). A Frame Line track that fills teal
 ### Back to Top
 A 48px diamond, like the compass needle's tip: dark face, Frame Line edge, an upright chevron, glowing on hover. A teal line grows clockwise round its edge from the top point as you go down the page, easing smoothly (no fill). Appears past the middle of the page.
 
+### Home projects carousel
+`ProjectCarousel.tsx`: one large card in the middle (screenshot beside the name, summary and logos from `lg`, stacked on phones), the previous and next peeking dimmed and slightly smaller at the sides. Every 6s the next slides in, with a thin teal bar under the card filling as the time runs; the incoming card's image gets one scan-band sweep. It pauses on hover, keyboard focus, touch, a hidden tab and off screen, and a Pause/Play chip stops it for good. Controls: notched prev/next chips, short-bar dots (the current one long and teal), arrow keys, drag or swipe, a click on a peeking card. Under reduced motion it starts paused and swaps instantly.
+
 ### Project images (Scan image)
 `ScanImage.tsx`, on the home project cards and the Projects page's main frame:
-- **Appear:** the first time an image is in view and loaded, it wipes in top-down behind a teal scan line. The home cards stagger it, rising in one after another with `Reveal`.
+- **Appear:** the first time an image is in view and loaded, it wipes in top-down behind a teal scan line (on the home carousel, as soon as a card peeks in).
 - **Hover or keyboard focus** on the card or frame: the image zooms a touch, a band sweeps across, faint scanlines show, the border turns teal and the card glows. Home cards also slide in a "View Project" tag.
 - **Reduced motion:** images are simply shown.
 

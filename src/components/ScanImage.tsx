@@ -12,6 +12,8 @@ import { cssVars } from "@/lib/css-vars";
  * link, or the frame itself) is hovered or focused, the image zooms a touch, a
  * band sweeps across and faint scanlines show. It fills its parent, which sets
  * the size and frame. Under reduced motion it is simply shown, still.
+ * `amount` is how much of it must be in view to start (a peeking carousel card
+ * starts as soon as a sliver shows).
  */
 export function ScanImage({
   src,
@@ -19,15 +21,17 @@ export function ScanImage({
   sizes,
   delay = 0,
   priority = false,
+  amount = 0.4,
 }: {
   src: string;
   alt: string;
   sizes: string;
   delay?: number;
   priority?: boolean;
+  amount?: number;
 }) {
   const frame = useRef<HTMLSpanElement>(null);
-  const inView = useInView(frame, { once: true, amount: 0.4 });
+  const inView = useInView(frame, { once: true, amount });
   // The wipe waits for the picture too, so the scan line never runs over an empty frame.
   const [loaded, setLoaded] = useState(false);
   const shown = inView && loaded;
