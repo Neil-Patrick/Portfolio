@@ -561,6 +561,42 @@ test("depth gauge lists every home section and jumps to the one clicked", async 
   }
 });
 
+test("depth gauge fills with the scroll: passed sections' ticks light teal, the fill sits between ticks mid-way", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const gauge = page.getByRole("navigation", { name: "On This Page" });
+  const ticks = gauge.locator("[data-tick]");
+  await expect(ticks.nth(0)).toHaveAttribute("data-passed", "true");
+  await expect(gauge.locator("[data-tick][data-passed]")).toHaveCount(1);
+
+  await gauge.getByRole("link", { name: "Projects" }).click();
+  await expect(gauge.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "location");
+  await expect(gauge.locator("[data-tick][data-passed]")).toHaveCount(3);
+  await expect(ticks.nth(homeIndex.length - 1)).not.toHaveAttribute("data-passed");
+
+  // Half-way between the first two sections, the fill stops between their ticks (rows are 44px).
+  await page.evaluate(() => {
+    const second = document.getElementById("intro")!;
+    const line = window.innerHeight * 0.35;
+    window.scrollTo({ top: (second.getBoundingClientRect().top + window.scrollY - line) / 2, behavior: "instant" });
+  });
+  await expect.poll(() => gauge.locator("[data-fill]").evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(8);
+  const height = await gauge.locator("[data-fill]").evaluate((el) => el.getBoundingClientRect().height);
+  expect(height).toBeLessThan(40);
+});
+
+test("progress rail on section pages: a tick per screen, lit teal once the fill passes it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/credentials");
+  const rail = page.locator("[data-scroll-rail]");
+  await expect(rail).toBeVisible();
+  const ticks = rail.locator("[data-tick]");
+  await expect.poll(() => ticks.count()).toBeGreaterThan(0);
+  await expect(rail.locator("[data-tick][data-passed]")).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect.poll(async () => (await rail.locator("[data-tick][data-passed]").count()) === (await ticks.count())).toBe(true);
+});
+
 test("depth gauge is hidden on phones and absent on other pages", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");

@@ -166,7 +166,7 @@ One centred column (max 98rem including its fluid gutters `--spacing-gutter: cla
 - **One section per screen** (`screen-section`, `--spacing-screen`): every section is at least the window's height under the header, its content centred vertically with generous room above and below, so each reads on its own and nothing feels stacked. Taller content simply runs longer; a screen whose optional content renders nothing (Spotify unset) disappears. Section pages open with the title and first content on one screen, then one screen per part (`SectionPage`'s `after`, `<Screen>`): About (bio, console, Spotify), Projects (one project each), Credentials (carousel and detail, then Browse by Field). Home: Name, Intro, Projects. Sections are separated by space and hairlines, not boxes. Home sections get a visible title like the pages.
 - **Lists** are open log rows with a 2px rail on the left and a hairline below.
 - **The footer** on every page but Contact opens with "Let's Build Something" and the contact actions on a full, centred screen of its own (`--text-closing`; the section itself is `#contact`, so a jump to it fills the window and the footer stays out of view), then the compact footer links under a hairline, all open on the background. The Contact page skips Let's Build, being the full version of it.
-- **The scroll rail** (desktop) replaces the browser's scrollbar on every page.
+- **The scroll rail** (desktop) replaces the browser's scrollbar on every page. Its teal fill follows the scroll smoothly, and the ticks of sections already passed light teal (Home's depth gauge and every page's progress rail alike).
 
 No layout scrolls horizontally at 320px; touch targets are at least 44px.
 

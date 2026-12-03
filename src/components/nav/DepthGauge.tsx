@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
 import { RingMark } from "../RingNode";
 
@@ -8,6 +8,8 @@ import { RingMark } from "../RingNode";
  * "Depth gauge": an on-page index for the home page. A hairline on the right
  * edge carries one tick per section (like the compass dial's ticks), and a
  * teal circle (the site's node shape) springs to the section being read.
+ * The teal fill follows the scroll smoothly, from tick to tick, and every tick
+ * it has reached (sections already passed) is lit teal.
  * Ticks are plain hash links; Lenis smooth-scrolls them below the header.
  * Hidden below `lg`, where it would crowd the content.
  */
@@ -24,22 +26,38 @@ const SPRING = { stiffness: 170, damping: 13 };
 export function DepthGauge({ items }: { items: Item[] }) {
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState(0);
+  /** How far down the index the reader is, in sections: 1.5 = halfway from the second to the third. */
+  const [progress, setProgress] = useState(0);
   const markerY = useSpring(ROW / 2 - HALF, SPRING);
-  const fillHeight = useTransform(markerY, (y) => Math.max(y + HALF - ROW / 2, 0));
+  const fillHeight = useMotionValue(0);
 
   // The current section is the last one whose top has passed a line a third of
-  // the way down the screen. Checked at most once per frame while scrolling.
+  // the way down the screen; progress adds how far the line is toward the next
+  // section's top. At the very bottom of the page the last section counts as
+  // reached. Checked at most once per frame while scrolling.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const line = window.innerHeight * 0.35;
+      const tops = items.map((item) => document.getElementById(item.id)?.getBoundingClientRect().top ?? Infinity);
       let index = 0;
-      items.forEach((item, i) => {
-        const section = document.getElementById(item.id);
-        if (section && section.getBoundingClientRect().top <= line) index = i;
+      tops.forEach((top, i) => {
+        if (top <= line) index = i;
       });
+      const next = tops[index + 1];
+      let value = index;
+      if (next !== undefined && Number.isFinite(next) && next > tops[index]) {
+        value += Math.min(Math.max((line - tops[index]) / (next - tops[index]), 0), 1);
+      }
+      const root = document.documentElement;
+      if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
+        index = items.length - 1;
+        value = index;
+      }
       setActive(index);
+      setProgress(value);
+      fillHeight.set(value * ROW);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -52,7 +70,7 @@ export function DepthGauge({ items }: { items: Item[] }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [items]);
+  }, [items, fillHeight]);
 
   useEffect(() => {
     const target = active * ROW + ROW / 2 - HALF;
@@ -71,6 +89,8 @@ export function DepthGauge({ items }: { items: Item[] }) {
         <ul>
           {items.map((item, i) => {
             const current = i === active;
+            // Lit once the fill has reached it: this section and every one above it.
+            const passed = i <= progress + 0.001;
             return (
               <li key={item.id}>
                 <a
@@ -82,8 +102,10 @@ export function DepthGauge({ items }: { items: Item[] }) {
                   <span
                     aria-hidden
                     className={`absolute top-1/2 right-1/2 h-px transition-[width,background-color] duration-300 ${
-                      current ? "w-3.5 bg-accent" : "w-2 bg-line-strong group-hover:bg-ink-muted group-focus-visible:bg-ink-muted"
-                    }`}
+                      current ? "w-3.5" : "w-2"
+                    } ${passed ? "bg-accent" : "bg-line-strong group-hover:bg-ink-muted group-focus-visible:bg-ink-muted"}`}
+                    data-tick
+                    data-passed={passed || undefined}
                   />
                   {/* Label: shown only on hover or keyboard focus. */}
                   <span
@@ -103,9 +125,10 @@ export function DepthGauge({ items }: { items: Item[] }) {
             );
           })}
         </ul>
-        {/* Teal fill from the first row down to the circle, as on the other pages' scroll rail. */}
+        {/* Teal fill from the first row, following the scroll smoothly (not the circle's spring). */}
         <motion.span
           aria-hidden
+          data-fill
           className="pointer-events-none absolute top-[22px] left-1/2 w-px -translate-x-1/2 bg-accent"
           style={{ height: fillHeight }}
         />
