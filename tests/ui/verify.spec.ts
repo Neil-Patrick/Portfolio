@@ -1426,6 +1426,24 @@ test("every certification shows its real Credly badge in the details: saved loca
 
 /* ---------- Behaviour: credential path and GitHub achievements ---------- */
 
+test("credential carousel shows 5 large emblems at a time on desktop, 3 on phones", async ({ page }) => {
+  const inView = () =>
+    page.locator("[data-credential-path] .credential-node").evaluateAll((nodes) =>
+      nodes.filter((n) => {
+        const r = n.getBoundingClientRect();
+        return r.right > 0 && r.left < window.innerWidth && parseFloat(getComputedStyle(n).opacity) > 0.3;
+      }).length,
+    );
+  for (const [width, count, minSize] of [[1440, 5, 100], [1920, 5, 120], [375, 3, 64]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/credentials");
+    await expect.poll(inView).toBe(count);
+    const size = await page.getByRole("tab", { selected: true }).evaluate((el) => el.getBoundingClientRect().width);
+    expect(size, `${width}px selected emblem`).toBeGreaterThanOrEqual(minSize);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
 test("credential carousel: chronological circle emblems that loop, no scrollbar or arrows, drag settles on a credential, click or keys center it", async ({ page }) => {
   const { certifications, featuredCertification, formatMonth } = await import("../../src/content/credentials");
   const all = [featuredCertification, ...certifications].sort((a, b) => a.date.localeCompare(b.date));

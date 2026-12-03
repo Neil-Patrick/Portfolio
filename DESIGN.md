@@ -213,7 +213,7 @@ Notched outlines with caps labels and a count; selected is a Signal Teal fill. U
 ### Credential Carousel (signature)
 A looping, draggable line of circular emblems, oldest to newest, then round again.
 - **Emblem:** a Raised Surface disc ringed in the issuer's color, a ticked inner ring, the issuer above, the short code in the display face, the year below.
-- **Motion:** the line and every emblem ride one wave that swells with drag or swipe speed and settles when still; emblems grow toward the center and fade toward the edges; teal pulses run along the line; the selected emblem's inner ring turns and a halo breathes behind it.
+- **Motion:** the line and every emblem ride one wave that swells with drag or swipe speed and settles when still; emblems are sized from the strip's width so exactly 5 show at a time (3 on phones), large, growing toward the center, with the ones beyond fading out fully; teal pulses run along the line; the selected emblem's inner ring turns and a halo breathes behind it.
 - **Interaction:** drag (mouse, with momentum) or swipe; it settles on the nearest emblem and selects it. Click glides one to the center. Arrow keys and Home/End for keyboards. No scrollbar, no arrow buttons.
 - **Details:** below the carousel, the real Credly badge (untouched), field, position, issuer, dates and "Verify on Credly".
 - **Browse by Field:** below that, field chips over open rows (small emblem, name, issuer, month, Credly link), grouped by field under All; the choice lives in the URL hash.

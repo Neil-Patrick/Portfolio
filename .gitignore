@@ -45,3 +45,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# original source videos (kept on this PC only; the site serves the compressed copies in public/projects/)
+/System-Demo-Segovia-Briones-Pajadan.mp4

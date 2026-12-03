@@ -29,24 +29,43 @@ const keyOf = (cert: Certification) => `${cert.date}-${cert.code}`;
 
 /** The strip holds three copies of the set; the view stays on the middle one, so it loops both ways. */
 const COPIES = 3;
-const STEP = 116;
-const HEIGHT = 196;
-const MID = 92;
-const NODE = 64;
-const SET = N * STEP;
-const nodeX = (g: number) => g * STEP + STEP / 2;
+
+/**
+ * The carousel's measurements, from the strip's width: 5 credentials in view
+ * (3 on phones, below `sm`), the selected one in the middle. Emblems are 56%
+ * a step wide (never under 64px) and grow up to 1.3x at the center; the strip
+ * is tall enough for the biggest emblem riding the highest wave. The wave's
+ * size scales with the step, so it looks the same at every width.
+ */
+type Geometry = { count: number; step: number; node: number; height: number; mid: number; scale: number };
+const geometryFor = (width: number): Geometry => {
+  const count = width < 640 ? 3 : 5;
+  const step = Math.max(width / count, 96);
+  const node = Math.max(Math.round(step * 0.56), 64);
+  const scale = step / 116;
+  const height = Math.round(node * 1.3 + 2 * MAX_AMPLITUDE * scale + 24);
+  return { count, step, node, height, mid: height / 2, scale };
+};
+/** Before the strip is measured (and on the server): today's desktop content width. */
+const nodeX = (g: number, geo: Geometry) => g * geo.step + geo.step / 2;
 
 /**
  * The wave the line and the emblems ride on, in the strip's on-screen space:
  * height at screen x for the current amplitude and phase. Calm at rest; while
  * the strip is dragged or swiped the amplitude swells with the speed, so the
- * line and the emblems ripple, then settle back.
+ * line and the emblems ripple, then settle back. Amplitudes are at the base
+ * size (a 116px step) and scale with the step.
  */
 const WAVELENGTH = 520;
 const REST_AMPLITUDE = 10;
 const MAX_AMPLITUDE = 38;
-const waveAt = (x: number, amplitude: number, phase: number) =>
-  MID + amplitude * Math.sin((x / WAVELENGTH) * Math.PI * 2 + phase) + amplitude * 0.35 * Math.sin((x / (WAVELENGTH * 0.47)) * Math.PI * 2 - phase * 1.6);
+const waveAt = (x: number, amplitude: number, phase: number, geo: Geometry) => {
+  const length = WAVELENGTH * geo.scale;
+  const a = amplitude * geo.scale;
+  return geo.mid + a * Math.sin((x / length) * Math.PI * 2 + phase) + a * 0.35 * Math.sin((x / (length * 0.47)) * Math.PI * 2 - phase * 1.6);
+};
+/** Before the strip is measured (and on the server): today's desktop content width. */
+const INITIAL = geometryFor(1100);
 
 /** Pointer travel (px) before a press counts as a drag rather than a click. */
 const DRAG_THRESHOLD = 6;
@@ -86,6 +105,9 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
   const line = useRef<SVGPathElement>(null);
   const pulse = useRef<SVGPathElement>(null);
   const wave = useRef({ amplitude: REST_AMPLITUDE, phase: 0, lastLeft: 0, lastT: 0, speed: 0 });
+  /** The measurements: state for rendering, a ref for the per-frame code. */
+  const [geo, setGeo] = useState<Geometry>(INITIAL);
+  const geoRef = useRef<Geometry>(INITIAL);
 
   // Follow the hash on arrival and on back/forward.
   useEffect(() => {
@@ -112,19 +134,26 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
     if (!el) return;
     const width = el.clientWidth;
     const { amplitude, phase } = wave.current;
+    const g0 = geoRef.current;
     let d = "";
-    for (let x = 0; x <= width; x += 8) d += `${x === 0 ? "M" : "L"}${x} ${waveAt(x, amplitude, phase).toFixed(1)}`;
+    for (let x = 0; x <= width; x += 8) d += `${x === 0 ? "M" : "L"}${x} ${waveAt(x, amplitude, phase, g0).toFixed(1)}`;
     line.current?.setAttribute("d", d);
     pulse.current?.setAttribute("d", d);
     const half = width / 2;
     nodes.current.forEach((node, g) => {
       if (!node) return;
-      const screenX = nodeX(g) - el.scrollLeft;
-      if (screenX < -NODE || screenX > width + NODE) return; // off screen: leave it
-      const dist = Math.min(Math.abs(screenX - half) / half, 1);
-      node.style.setProperty("--wave-y", `${(waveAt(screenX, amplitude, phase) - MID).toFixed(1)}px`);
-      node.style.setProperty("--depth-scale", (1.3 - 0.5 * dist).toFixed(3));
-      node.style.setProperty("--depth-fade", (1 - 0.65 * Math.pow(dist, 1.4)).toFixed(3));
+      const screenX = nodeX(g, g0) - el.scrollLeft;
+      if (screenX < -g0.node || screenX > width + g0.node) return; // off screen: leave it
+      // Distance from the center in steps: 0 for the selected one, up to 2 for
+      // the outermost in view (1 on phones). Past that, emblems fade out fully
+      // within half a step, so exactly 5 (or 3) show.
+      const steps = Math.abs(screenX - half) / g0.step;
+      const outer = (g0.count - 1) / 2;
+      const dist = Math.min(steps / outer, 1);
+      const beyond = Math.min(Math.max((steps - outer) / 0.5, 0), 1);
+      node.style.setProperty("--wave-y", `${(waveAt(screenX, amplitude, phase, g0) - g0.mid).toFixed(1)}px`);
+      node.style.setProperty("--depth-scale", (1.3 - 0.4 * dist).toFixed(3));
+      node.style.setProperty("--depth-fade", ((1 - 0.45 * Math.pow(dist, 1.4)) * (1 - beyond)).toFixed(3));
     });
   }, []);
 
@@ -142,7 +171,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
         const dt = Math.min((now - (w.lastT || now)) / 1000, 0.05);
         // Speed in px/s; a jump from the loop wrap (a whole set) is ignored.
         const moved = el.scrollLeft - w.lastLeft;
-        const speed = Math.abs(moved) > SET / 2 ? w.speed : Math.abs(moved) / Math.max(dt, 0.001);
+        const speed = Math.abs(moved) > (N * geoRef.current.step) / 2 ? w.speed : Math.abs(moved) / Math.max(dt, 0.001);
         w.speed += (speed - w.speed) * 0.25;
         const target = REST_AMPLITUDE + Math.min(w.speed / 40, MAX_AMPLITUDE - REST_AMPLITUDE);
         w.amplitude += (target - w.amplitude) * 0.08;
@@ -164,9 +193,10 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
   const wrap = useCallback(() => {
     const el = strip.current;
     if (!el) return 0;
+    const set = N * geoRef.current.step;
     let shift = 0;
-    if (el.scrollLeft < SET * 0.5) shift = SET;
-    else if (el.scrollLeft > SET * 1.5) shift = -SET;
+    if (el.scrollLeft < set * 0.5) shift = set;
+    else if (el.scrollLeft > set * 1.5) shift = -set;
     if (shift) el.scrollLeft += shift;
     return shift;
   }, []);
@@ -177,7 +207,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
       const el = strip.current;
       if (!el) return;
       cancelAnimationFrame(tween.current);
-      const target = nodeX(g) - el.clientWidth / 2;
+      const target = nodeX(g, geoRef.current) - el.clientWidth / 2;
       if (!smooth || reduceMotion()) {
         el.scrollLeft = target;
         wrap();
@@ -208,7 +238,8 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
     const el = strip.current;
     if (!el) return N + i;
     const center = el.scrollLeft + el.clientWidth / 2;
-    return [i, i + N, i + 2 * N].reduce((best, g) => (Math.abs(nodeX(g) - center) < Math.abs(nodeX(best) - center) ? g : best));
+    const g0 = geoRef.current;
+    return [i, i + N, i + 2 * N].reduce((best, g) => (Math.abs(nodeX(g, g0) - center) < Math.abs(nodeX(best, g0) - center) ? g : best));
   };
 
   const select = (i: number, g = nearestCopy(i), focus = false) => {
@@ -217,13 +248,37 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
     glideTo(g);
   };
 
-  // Start with the newest credential centered on the middle copy.
+  // Measure the strip, then start with the newest credential centered on the
+  // middle copy. On resize the measurements follow and the selection stays centered.
+  const selectedRef = useRef(selected);
   useEffect(() => {
-    glideTo(N + N - 1, false);
-    const onResize = () => paint();
-    window.addEventListener("resize", onResize);
+    selectedRef.current = selected;
+  }, [selected]);
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    let first = true;
+    const measure = () => {
+      const next = geometryFor(el.clientWidth);
+      const prev = geoRef.current;
+      if (!first && next.step === prev.step && next.count === prev.count) return paint();
+      // Keep the selected credential's nearest copy in the middle when the step changes.
+      const center = el.scrollLeft + el.clientWidth / 2;
+      const sel = selectedRef.current;
+      const g = first
+        ? N + N - 1
+        : [sel, sel + N, sel + 2 * N].reduce((best, c) => (Math.abs(nodeX(c, prev) - center) < Math.abs(nodeX(best, prev) - center) ? c : best));
+      geoRef.current = next;
+      setGeo(next);
+      first = false;
+      // Wait for React to lay the strip out at the new size, then center.
+      requestAnimationFrame(() => glideTo(g, false));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
     return () => {
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
       cancelAnimationFrame(tween.current);
       window.clearTimeout(settleTimer.current);
     };
@@ -238,7 +293,8 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
       const el = strip.current;
       if (!el || animating.current || drag.current.active) return;
       wrap();
-      const g = Math.round((el.scrollLeft + el.clientWidth / 2 - STEP / 2) / STEP);
+      const step = geoRef.current.step;
+      const g = Math.round((el.scrollLeft + el.clientWidth / 2 - step / 2) / step);
       const i = ((g % N) + N) % N;
       setSelected(i);
       glideTo(g);
@@ -384,7 +440,7 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
         onPointerLeave={endDrag}
         onClickCapture={onClickCapture}
       >
-        <div className="relative" style={{ width: SET * COPIES, height: HEIGHT }}>
+        <div className="relative" style={{ width: N * geo.step * COPIES, height: geo.height }}>
           {/* The emblems. Only the middle copy is the real tab list; the copies either side are visual. */}
           <div role="tablist" aria-label="Credentials, oldest to newest" aria-orientation="horizontal" onKeyDown={onKeyDown}>
             {Array.from({ length: N * COPIES }, (_, g) => {
@@ -393,15 +449,15 @@ export function CredentialPath({ header }: { header?: ReactNode }) {
               const isCurrent = i === selected;
               const real = g >= N && g < 2 * N;
               const emblem = (
-                <span className="credential-node relative block" style={{ width: NODE, height: NODE }}>
+                <span className="credential-node relative block" style={{ width: geo.node, height: geo.node }}>
                   {/* Soft glow behind the selected emblem. */}
                   {isCurrent && <span aria-hidden className="emblem-glow absolute -inset-2 rounded-full" />}
                   <CredentialEmblem cert={cert} active={isCurrent} className="relative size-full" />
                 </span>
               );
               const place = {
-                left: nodeX(g) - NODE / 2,
-                top: MID - NODE / 2,
+                left: nodeX(g, geo) - geo.node / 2,
+                top: geo.mid - geo.node / 2,
               };
               return real ? (
                 <button
