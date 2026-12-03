@@ -12,6 +12,10 @@ import { redis, visitorKeys } from "@/lib/status";
  * from one day to the next. A visitor is one person on one day: the first
  * count of the day also adds one to the month's and the all-time visits.
  *
+ * Only the live site counts (Vercel's production deployment): local
+ * development and preview deployments share the same database, and their
+ * visits are the developer's own, so they're never counted.
+ *
  * Always answers 204 with no body, counted or not, so it tells callers nothing.
  */
 
@@ -29,6 +33,7 @@ async function hash(text: string) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.VERCEL_ENV !== "production") return done();
   const salt = process.env.VISITOR_SALT;
   const agent = request.headers.get("user-agent") ?? "";
   // Only from the site's own pages, and never from bots.

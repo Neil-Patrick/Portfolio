@@ -102,7 +102,11 @@ function UptimeModule({ uptime, checked }: { uptime: Uptime | null; checked: str
         <div
           role="img"
           aria-label={`Uptime for each of the last ${uptime.days.length} days: ${
-            dips.length ? `${dips.length} with some downtime, the rest fully up` : `fully up on all ${known.length} days with data`
+            dips.length
+              ? `${dips.length} with some downtime, the rest fully up`
+              : known.length === 1
+                ? "fully up on the 1 day with data so far"
+                : `fully up on all ${known.length} days with data`
           }.`}
           className="flex h-10 items-stretch gap-[3px]"
           data-uptime-strip
