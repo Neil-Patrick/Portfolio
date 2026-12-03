@@ -6,6 +6,7 @@ import { HoverVideo } from "@/components/HoverVideo";
 import { Icon } from "@/components/icons";
 import { ProjectCarousel } from "@/components/ProjectCarousel";
 import { ScanImage } from "@/components/ScanImage";
+import { SystemStatus } from "@/components/status/SystemStatus";
 import { Section } from "@/components/Section";
 import { TechIcon } from "@/components/TechIcon";
 import { projects, type Project } from "@/content/projects";
@@ -82,7 +83,8 @@ function ProjectCard({ project }: { project: Project }) {
  * Home, top to bottom (the same order as `homeIndex` in site.ts, which the
  * depth gauge reads), after the loading screen (rendered by the root layout):
  * the name on its own (the page's h1), the landing (headline, actions, Open to
- * Work, the hologram projector) and projects (an auto-rotating carousel); the
+ * Work, the hologram projector), projects (an auto-rotating carousel) and the
+ * system status (uptime and visitors); the
  * "Let's Build" invitation opens the footer, on every page. The career
  * timeline and GitHub activity live on the About page.
  */
@@ -97,6 +99,11 @@ export default function HomePage() {
 
       <Section id="projects" title={projectsSection.label} href={projectsSection.href} cta={projectsSection.cta}>
         <ProjectCarousel slides={projects.map((project) => <ProjectCard key={project.id} project={project} />)} names={projects.map((project) => project.name)} />
+      </Section>
+
+      {/* Live site status: uptime (UptimeRobot) and visitors (counted by /api/visit). */}
+      <Section id="status" title="System Status">
+        <SystemStatus />
       </Section>
 
     </>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans, Saira_Condensed } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
 import { SiteFooter } from "@/components/SiteFooter";
+import { VisitBeacon } from "@/components/VisitBeacon";
 import { SiteHeader } from "@/components/SiteHeader";
 import { IntroLoader } from "@/components/intro/IntroLoader";
 import { MotionRoot } from "@/components/motion/MotionRoot";
@@ -83,6 +84,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <SiteFooter />
           <ScrollRail />
+          {/* Counts this visit once per session for Home's status section (no cookies, no IPs stored). */}
+          <VisitBeacon />
           <BackToTop />
         </MotionRoot>
       </body>

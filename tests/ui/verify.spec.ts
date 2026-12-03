@@ -1462,6 +1462,61 @@ test("GADvance Watch Demo: opens the video in a dialog (focus on Close), plays i
   expect(box.x + box.width).toBeLessThanOrEqual(375);
 });
 
+test("home status section: after Projects and before Contact, listed in the gauge, real numbers or a clear Not Connected (never made up), fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const ids = await page.locator("section[id]").evaluateAll((els) => els.map((el) => el.id));
+  expect(ids.indexOf("status")).toBe(ids.indexOf("projects") + 1);
+  expect(ids.indexOf("contact")).toBeGreaterThan(ids.indexOf("status"));
+  const gauge = page.getByRole("navigation", { name: "On This Page" });
+  await expect(gauge.getByRole("link", { name: "Status" })).toHaveAttribute("href", "#status");
+
+  const section = page.locator("#status");
+  await expect(section.getByRole("heading", { level: 2, name: "System Status" })).toBeVisible();
+  for (const name of ["Uptime", "Visitors"]) await expect(section.getByRole("heading", { level: 3, name })).toBeVisible();
+  // Each module shows its data, or says it isn't connected (and then shows no numbers).
+  const uptimeConnected = (await section.locator("[data-uptime-strip]").count()) > 0;
+  if (uptimeConnected) {
+    await expect(section.locator("[data-uptime-strip] > *")).toHaveCount(30);
+    await expect(section.locator("[data-uptime-strip]")).toHaveAttribute("aria-label", /last 30 days/);
+    await expect(section.locator("[data-site-state]")).toBeVisible();
+  }
+  const visitorsConnected = (await section.locator("[data-visitor-counts]").count()) > 0;
+  await expect(section.locator("[data-not-connected]")).toHaveCount(Number(!uptimeConnected) + Number(!visitorsConnected));
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await section.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+});
+
+test("visitor counter: the page reports a visit once per tab session (not for automated browsers); the endpoint only takes POST and turns bots away", async ({ page, request }) => {
+  const calls: string[] = [];
+  await page.route("**/api/visit", (route) => {
+    calls.push(route.request().method());
+    return route.fulfill({ status: 204 });
+  });
+  // As an automated browser (Playwright's default), nothing is reported.
+  await page.goto("/about");
+  await page.waitForTimeout(800);
+  expect(calls).toEqual([]);
+
+  // As a person's browser: one report, however many pages they open in this tab.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+  await page.goto("/");
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]).toBe("POST");
+  await page.goto("/projects");
+  await page.goto("/credentials");
+  await page.waitForTimeout(800);
+  expect(calls).toHaveLength(1);
+
+  // The endpoint itself: GET isn't allowed; a bot's POST gets the same empty answer and isn't counted.
+  expect((await request.get("/api/visit")).status()).toBe(405);
+  const bot = await request.post("/api/visit", { headers: { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" } });
+  expect(bot.status()).toBe(204);
+  expect(await bot.text()).toBe("");
+});
+
 test("home project cards and the Projects page images: shown at once with reduced motion, no animations, and no horizontal scroll on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const path of ["/", "/projects"]) {

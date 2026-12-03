@@ -94,6 +94,7 @@ export const homeIndex = [
   { id: "home", label: "Home" },
   { id: "intro", label: "Intro" },
   { id: "projects", label: "Projects" },
+  { id: "status", label: "Status" },
   { id: "contact", label: "Contact" },
 ];
 

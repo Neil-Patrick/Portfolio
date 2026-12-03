@@ -245,6 +245,9 @@ The site's scrollbar on every page (desktop). A Frame Line track that fills teal
 ### Back to Top
 A 48px diamond, like the compass needle's tip: dark face, Frame Line edge, an upright chevron, glowing on hover. A teal line grows clockwise round its edge from the top point as you go down the page, easing smoothly (no fill). Appears past the middle of the page.
 
+### System status (Home)
+`status/SystemStatus.tsx`, between Projects and Contact: two console modules (the About style, h3 under the section's h2). **Uptime:** a status line with a glowing, pulsing dot ("All Systems Operational", or Responding Slowly, Site Unreachable, Monitoring Paused), when it was last updated, three big numbers (30-day and 90-day uptime, response time), and a strip of 30 day bars (teal fully up, amber under 100%, red under 95%, a faint line before monitoring began) with the date and percentage on hover and the days with downtime written out underneath. **Visitors:** today, this month and all time as big counting numbers, and one line on how they're counted. A service that isn't connected says so in words, never with placeholder numbers. Amber and red (`--color-status-degraded`, `--color-status-down`) are used only here.
+
 ### Home projects carousel
 `ProjectCarousel.tsx`: one large card in the middle (screenshot beside the name, summary and logos from `lg`, stacked on phones), the previous and next peeking dimmed and slightly smaller at the sides. Every 6s the next slides in, with a thin teal bar under the card filling as the time runs; the incoming card's image gets one scan-band sweep. It pauses on hover, keyboard focus, touch, a hidden tab and off screen, and a Pause/Play chip stops it for good. Controls: notched prev/next chips, short-bar dots (the current one long and teal), arrow keys, drag or swipe, a click on a peeking card. Under reduced motion it starts paused and swaps instantly.
 

@@ -30,6 +30,9 @@
   --color-accent: #4fd1c1; /* interactive or live: links, active, focus */
   --color-on-accent: #04110f; /* text on accent */
   --color-focus: var(--color-accent); /* focus rings */
+  /* Site status (Home's status section only): a day or state that wasn't fully up. */
+  --color-status-degraded: #f5b85c;
+  --color-status-down: #ff6b6b;
 
   /* Light tile behind dark brand logos (src/content/tech.ts). */
   --color-logo-backing: #ededed;
@@ -1897,6 +1900,39 @@
   }
   .project-carousel-slide[data-active] .scan-image[data-shown] .scan-image-band {
     animation: scan-band 900ms var(--ease-out-soft) 250ms;
+  }
+}
+
+/* Home's status section (src/components/status/SystemStatus.tsx): the live
+   dot glows, and each day's bar shows its date and uptime on hover. */
+.status-glow {
+  box-shadow: 0 0 10px color-mix(in oklab, var(--color-accent) 70%, transparent);
+}
+/* Not displayed at all until hovered, so it never widens the page on a phone. */
+.status-tip {
+  display: none;
+  border: 1px solid var(--color-line-strong);
+}
+@media (hover: hover) {
+  .status-bar:hover .status-tip {
+    display: block;
+  }
+  .status-bar:hover > span:first-child {
+    filter: brightness(1.25);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-glow {
+    animation: live-pulse 2.4s ease-in-out infinite;
+  }
+  .status-bar:hover .status-tip {
+    animation: status-tip-in var(--motion-hover) var(--ease-out-soft);
+  }
+}
+
+@keyframes status-tip-in {
+  from {
+    opacity: 0;
   }
 }
 
