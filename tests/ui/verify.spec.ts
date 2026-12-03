@@ -1476,6 +1476,7 @@ test("home status section: after Projects and before Contact, listed in the gaug
   for (const name of ["Uptime", "Visitors"]) await expect(section.getByRole("heading", { level: 3, name })).toBeVisible();
   // The running time always shows (it needs no service); the visitors show their data or say they aren't connected.
   await expect(section.locator("[data-running-time]")).toBeVisible();
+  await expect(section.getByText(`Portfolio online since ${site.portfolioSince}`)).toBeVisible();
   const visitorsConnected = (await section.locator("[data-visitor-counts]").count()) > 0;
   await expect(section.locator("[data-not-connected]")).toHaveCount(Number(!visitorsConnected));
   if (visitorsConnected) await expect(section.locator("[data-live-presence]")).toBeVisible();

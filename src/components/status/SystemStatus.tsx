@@ -59,6 +59,7 @@ function UptimeModule({ uptime }: { uptime: Uptime | null }) {
         <div className="mt-1">
           <RunningTime since={site.launched} />
         </div>
+        <p className="mt-2 text-sm text-ink-muted">Portfolio online since {site.portfolioSince}</p>
       </div>
     </ConsoleModule>
   );
