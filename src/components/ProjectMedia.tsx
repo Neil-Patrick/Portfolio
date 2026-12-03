@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Project } from "@/content/projects";
+import { HoverVideo } from "./HoverVideo";
 import { ScanImage } from "./ScanImage";
 
 const SIZES = "(min-width: 64rem) 40vw, 90vw";
@@ -30,7 +31,11 @@ export function ProjectMedia({ project }: { project: Project }) {
       >
         {main ? (
           // Keyed by image, so switching screenshots replays the scan wipe.
-          <ScanImage key={main.src} src={main.src} alt={main.alt} sizes={SIZES} />
+          <>
+            <ScanImage key={main.src} src={main.src} alt={main.alt} sizes={SIZES} />
+            {/* Over the first screenshot, a short demo loop plays while the frame is hovered or focused. */}
+            {shown === 0 && project.video && <HoverVideo {...project.video.preview} />}
+          </>
         ) : (
           <div
             role="img"

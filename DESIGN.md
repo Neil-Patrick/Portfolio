@@ -248,6 +248,9 @@ A 48px diamond, like the compass needle's tip: dark face, Frame Line edge, an up
 ### Home projects carousel
 `ProjectCarousel.tsx`: one large card in the middle (screenshot beside the name, summary and logos from `lg`, stacked on phones), the previous and next peeking dimmed and slightly smaller at the sides. Every 6s the next slides in, with a thin teal bar under the card filling as the time runs; the incoming card's image gets one scan-band sweep. It pauses on hover, keyboard focus, touch, a hidden tab and off screen, and a Pause/Play chip stops it for good. Controls: notched prev/next chips, short-bar dots (the current one long and teal), arrow keys, drag or swipe, a click on a peeking card. Under reduced motion it starts paused and swaps instantly.
 
+### Project demo video
+On a project with a demo (GADvance): a short muted loop fades in over the screenshot while its card or frame is hovered or focused, and fades out after (never on touch or under reduced motion). "Watch Demo" (a notched link chip with a play icon, after the other links) opens the full video in a centred notched panel over a dimmed, blurred page, with a small label and a close button; it plays on open, pauses on close.
+
 ### Project images (Scan image)
 `ScanImage.tsx`, on the home project cards and the Projects page's main frame:
 - **Appear:** the first time an image is in view and loaded, it wipes in top-down behind a teal scan line (on the home carousel, as soon as a card peeks in).

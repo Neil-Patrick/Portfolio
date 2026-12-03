@@ -1900,6 +1900,37 @@
   }
 }
 
+/* A project's demo loop over its screenshot (src/components/HoverVideo.tsx):
+   hidden until it is actually playing, then fades in over the image. */
+.hover-video {
+  opacity: 0;
+}
+.hover-video[data-playing] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hover-video {
+    transition: opacity 400ms var(--ease-out-soft);
+  }
+}
+
+/* The demo video player (src/components/DemoPlayer.tsx): a native modal dialog,
+   centred, up to 72rem wide, over a dimmed, blurred page. */
+.video-dialog {
+  width: min(100% - 2rem, 72rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  overflow: visible;
+}
+.video-dialog::backdrop {
+  background: color-mix(in oklab, var(--color-canvas) 85%, transparent);
+  backdrop-filter: blur(6px);
+}
+
 /* Home project cards: the "View Project" tag slides in, and the card glows, on hover or focus. */
 .card-tag {
   opacity: 0;

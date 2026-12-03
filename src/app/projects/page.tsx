@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CalendarDays, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { GitHubLogo, Icon } from "@/components/icons";
+import { DemoPlayer } from "@/components/DemoPlayer";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { Screen, SectionPage } from "@/components/SectionPage";
@@ -67,6 +68,11 @@ export default function ProjectsPage() {
                     </a>
                   </li>
                 ))}
+                {project.video && (
+                  <li>
+                    <DemoPlayer src={project.video.demo} poster={project.video.poster} title={project.name} />
+                  </li>
+                )}
               </ul>
             </div>
 

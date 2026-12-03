@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Landing } from "@/components/hero/Landing";
 import { NameHero } from "@/components/hero/NameHero";
+import { HoverVideo } from "@/components/HoverVideo";
 import { Icon } from "@/components/icons";
 import { ProjectCarousel } from "@/components/ProjectCarousel";
 import { ScanImage } from "@/components/ScanImage";
@@ -51,6 +52,8 @@ function ProjectCard({ project }: { project: Project }) {
       {thumbnail && (
         <span className="relative block aspect-video border-b border-line lg:border-r lg:border-b-0">
           <ScanImage src={thumbnail.src} alt={thumbnail.alt} sizes="(min-width: 64rem) 48vw, 85vw" amount={0.02} />
+          {/* A short demo loop plays over the screenshot while the card is hovered or focused. */}
+          {project.video && <HoverVideo {...project.video.preview} />}
           {/* Slides in on hover or focus; the link itself already names the project. */}
           <span
             aria-hidden

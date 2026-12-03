@@ -23,6 +23,13 @@ export type Project = {
    * Until then, a labeled placeholder shows.
    */
   images?: { src: string; alt: string }[];
+  /**
+   * A demo video (files in public/projects/<id>/, encoded from the original
+   * with ffmpeg; the original stays out of git). `preview` is a short muted
+   * loop played over the screenshot on hover; `demo` is the full video for the
+   * "Watch Demo" player, with `poster` shown before it plays.
+   */
+  video?: { preview: { webm: string; mp4: string }; demo: string; poster: string };
 };
 
 export const projects: Project[] = [
@@ -55,6 +62,11 @@ export const projects: Project[] = [
         alt: "GADvance home page on a laptop: \"Empower. Educate. Advance Gender Equality.\" with a Get Started button above an illustration of a diverse group of people",
       },
     ],
+    video: {
+      preview: { webm: "/projects/gadvance/preview.webm", mp4: "/projects/gadvance/preview.mp4" },
+      demo: "/projects/gadvance/demo.mp4",
+      poster: "/projects/gadvance/demo-poster.webp",
+    },
   },
   {
     id: "statera",

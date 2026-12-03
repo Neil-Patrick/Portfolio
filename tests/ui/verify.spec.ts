@@ -1387,6 +1387,81 @@ test("home projects carousel: still under reduced motion (starts paused, Play av
   }
 });
 
+test("GADvance demo: a muted loop plays over its screenshot on hover (Home and Projects), never under reduced motion; the files are served", async ({ page, request }) => {
+  const { projects } = await import("../../src/content/projects");
+  const video = projects.find((p) => p.id === "gadvance")!.video!;
+  for (const path of [video.preview.webm, video.preview.mp4, video.demo, video.poster]) {
+    const response = await request.head(path);
+    expect(response.ok(), path).toBe(true);
+  }
+  const errors = collectErrors(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [path, frame] of [
+    ["/", '#projects [data-active] a.project-card[href="/projects#gadvance"]'],
+    ["/projects", "#gadvance [data-project-media]"],
+  ] as const) {
+    await page.goto(path);
+    const target = page.locator(frame);
+    await target.scrollIntoViewIfNeeded();
+    const clip = target.locator("[data-hover-video]");
+    await expect(clip).toHaveAttribute("aria-hidden", "true");
+    expect(await clip.evaluate((el: HTMLVideoElement) => el.muted && el.loop && el.preload === "none")).toBe(true);
+    await expect(clip).toHaveCSS("opacity", "0");
+    await target.hover();
+    await expect(clip, `${path}: plays on hover`).toHaveAttribute("data-playing", "true");
+    await expect.poll(() => clip.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+    await page.mouse.move(5, 5);
+    await expect(clip).not.toHaveAttribute("data-playing");
+    expect(await clip.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  }
+  expect(errors, "console errors").toEqual([]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/projects");
+  const frame = page.locator("#gadvance [data-project-media]");
+  await frame.scrollIntoViewIfNeeded();
+  await frame.hover();
+  await page.waitForTimeout(600);
+  await expect(frame.locator("[data-hover-video]")).not.toHaveAttribute("data-playing");
+});
+
+test("GADvance Watch Demo: opens the video in a dialog (focus on Close), plays it, and Escape or Close pause it and return focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/projects");
+  const watch = page.locator("#gadvance").getByRole("button", { name: /Watch Demo/ });
+  await expect(watch).toBeVisible();
+  // Beside the project's links (after Source).
+  await expect(page.locator("#gadvance ul").first().locator("li").last()).toContainText("Watch Demo");
+  await expect(page.locator("#statera").getByRole("button", { name: /Watch Demo/ })).toHaveCount(0);
+
+  await watch.click();
+  const dialog = page.getByRole("dialog", { name: "GADvance demo video" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close video" })).toBeFocused();
+  const video = page.locator("[data-demo-video]");
+  expect(await video.evaluate((el: HTMLVideoElement) => el.controls)).toBe(true);
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  await expect(watch).toBeFocused();
+
+  await watch.click();
+  await dialog.getByRole("button", { name: "Close video" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(watch).toBeFocused();
+
+  // It fits a phone.
+  await page.setViewportSize({ width: 375, height: 800 });
+  await watch.scrollIntoViewIfNeeded();
+  await watch.click();
+  const box = (await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
+});
+
 test("home project cards and the Projects page images: shown at once with reduced motion, no animations, and no horizontal scroll on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const path of ["/", "/projects"]) {
