@@ -1,4 +1,4 @@
-import { redis, visitorKeys } from "@/lib/status";
+import { BOT_AGENTS, redis, visitorKeys } from "@/lib/status";
 
 /**
  * Counts a visitor for Home's status section. The browser calls it once per
@@ -19,7 +19,6 @@ import { redis, visitorKeys } from "@/lib/status";
  * Always answers 204 with no body, counted or not, so it tells callers nothing.
  */
 
-const BOTS = /bot|crawl|spider|slurp|bing|facebookexternalhit|embedly|preview|headless|lighthouse|pingdom|uptimerobot|curl|wget|python|axios|node-fetch|go-http/i;
 /** Daily visitor keys are kept for 90 days. */
 const DAY_TTL = 90 * 24 * 60 * 60;
 /** The same visitor is counted at most once per 30 minutes (stops repeated calls). */
@@ -38,7 +37,7 @@ export async function POST(request: Request) {
   const agent = request.headers.get("user-agent") ?? "";
   // Only from the site's own pages, and never from bots.
   const site = request.headers.get("sec-fetch-site");
-  if (!salt || !agent || BOTS.test(agent) || (site && site !== "same-origin")) return done();
+  if (!salt || !agent || BOT_AGENTS.test(agent) || (site && site !== "same-origin")) return done();
 
   const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip") || "unknown";
   const now = Date.now();

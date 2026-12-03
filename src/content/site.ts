@@ -8,6 +8,11 @@ export const site = {
   role: "Computer Science student specializing in Intelligent Systems",
   /** The live site's address: makes link previews (the share image) absolute URLs. */
   url: "https://pajadan.is-a.dev",
+  /**
+   * When the site started: the first commit (17 Nov 2026, 7:01 PM Philippine time). Home's
+   * status section counts how long the site has been running from here.
+   */
+  launched: "2026-11-17T19:01:21+08:00",
   /** Where Neil is based: the footer and About's "Based In". (The university stays in San Pablo City.) */
   location: "Calauan, Laguna",
   intro:

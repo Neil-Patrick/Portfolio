@@ -1474,19 +1474,131 @@ test("home status section: after Projects and before Contact, listed in the gaug
   const section = page.locator("#status");
   await expect(section.getByRole("heading", { level: 2, name: "System Status" })).toBeVisible();
   for (const name of ["Uptime", "Visitors"]) await expect(section.getByRole("heading", { level: 3, name })).toBeVisible();
-  // Each module shows its data, or says it isn't connected (and then shows no numbers).
-  const uptimeConnected = (await section.locator("[data-uptime-strip]").count()) > 0;
-  if (uptimeConnected) {
-    await expect(section.locator("[data-uptime-strip] > *")).toHaveCount(30);
-    await expect(section.locator("[data-uptime-strip]")).toHaveAttribute("aria-label", /last 30 days/);
-    await expect(section.locator("[data-site-state]")).toBeVisible();
-  }
+  // The running time always shows (it needs no service); the live check and the visitors show their data or say they aren't connected.
+  await expect(section.locator("[data-running-time]")).toBeVisible();
+  await expect(section.getByText(/Counted from the first commit, on 17 Nov 2026/)).toBeVisible();
+  const uptimeConnected = (await section.locator("[data-site-state]:not([data-site-state=unknown])").count()) > 0;
   const visitorsConnected = (await section.locator("[data-visitor-counts]").count()) > 0;
   await expect(section.locator("[data-not-connected]")).toHaveCount(Number(!uptimeConnected) + Number(!visitorsConnected));
+  if (visitorsConnected) await expect(section.locator("[data-live-presence]")).toBeVisible();
 
   await page.setViewportSize({ width: 375, height: 800 });
   await section.scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+});
+
+test("running time: the server sends dashes, then the browser counts from the first commit and ticks every second, with no hydration errors", async ({ page, request }) => {
+  // The server's HTML has no time in it (it would never match the visitor's clock).
+  const html = await (await request.get("/")).text();
+  expect(html).toMatch(/data-running-time[^>]*>(?:(?!<\/p>)[\s\S])*––/);
+
+  const errors = collectErrors(page);
+  // 3 Dec 2026, 12:00:00 PM Philippine time: 15d 16h 58m 39s after the first commit (17 Nov 2026, 7:01:21 PM).
+  const time = new Date("2026-12-03T12:00:00+08:00");
+  await page.clock.install({ time });
+  await page.clock.pauseAt(time);
+  await page.goto("/");
+  const counter = page.locator("#status [data-running-time]");
+  await counter.scrollIntoViewIfNeeded();
+  const parts = () => counter.locator(":scope > span").evaluateAll((spans) => spans.map((s) => s.firstChild?.textContent));
+  await expect.poll(parts).toEqual(["15", "16", "58", "39"]);
+  await page.clock.runFor(2000);
+  await expect.poll(parts).toEqual(["15", "16", "58", "41"]);
+  await expect(counter).toContainText("days");
+  expect(errors).toEqual([]);
+});
+
+test("live now: lists who's here by country and page (up to 8, then +N more), marks your own row, and only asks while on screen", async ({ page }) => {
+  let reads = 0;
+  const visitors = [
+    { country: "Philippines", page: "Home", you: true },
+    { country: "Japan", page: "Projects", you: false },
+    { country: null, page: "About", you: false },
+    ...Array.from({ length: 5 }, () => ({ country: "Germany", page: "Credentials", you: false })),
+  ];
+  await page.route("**/api/presence?**", (route) => {
+    reads++;
+    return route.fulfill({ json: { count: 11, visitors } });
+  });
+  await page.route("**/api/presence", (route) => route.fulfill({ status: 204 }));
+  await page.goto("/");
+  await page.waitForTimeout(600);
+  expect(reads, "not read while the section is off screen").toBe(0);
+
+  const live = page.locator("#status [data-live-presence]");
+  await live.scrollIntoViewIfNeeded();
+  await expect(live.locator("[data-live-count]")).toContainText("11");
+  const rows = live.locator("[data-live-list] > li");
+  await expect(rows).toHaveCount(9);
+  await expect(rows.first()).toContainText("Philippines(you)");
+  await expect(rows.nth(1)).toContainText("Japan");
+  await expect(rows.nth(1)).toContainText("Projects");
+  await expect(rows.nth(2)).toContainText("Unknown location");
+  await expect(rows.last()).toHaveText("+3 more");
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await live.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+});
+
+test("live now check-in: a person's tab checks in with its page at once, again every 20 seconds and on page changes, and says it left when hidden; automated browsers don't", async ({ page }) => {
+  const posts: { id?: string; page?: string; leave?: boolean }[] = [];
+  await page.route("**/api/presence", (route) => {
+    if (route.request().method() === "POST") posts.push(JSON.parse(route.request().postData() ?? "{}"));
+    return route.fulfill({ status: 204 });
+  });
+  await page.route("**/api/presence?**", (route) => route.fulfill({ json: { count: 0, visitors: [] } }));
+  await page.goto("/about");
+  await page.waitForTimeout(600);
+  expect(posts, "nothing from an automated browser").toEqual([]);
+
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+  await page.clock.install();
+  await page.goto("/about");
+  // (In development React runs effects twice, so there may be two check-ins at the start.)
+  await expect.poll(() => posts.length).toBeGreaterThanOrEqual(1);
+  const id = posts[0].id;
+  expect(id).toMatch(/^[0-9a-f-]{36}$/);
+  expect(posts[0].page).toBe("/about");
+  await page.waitForTimeout(300);
+  const before = posts.length;
+
+  await page.clock.runFor(20_500);
+  await expect.poll(() => posts.length).toBeGreaterThan(before);
+  expect(posts.at(-1)).toEqual({ id, page: "/about" });
+
+  // A page change inside the site checks in from the new page, with the same tab ID.
+  await page.getByRole("contentinfo").getByRole("link", { name: "Projects", exact: true }).first().click();
+  await expect.poll(() => posts.at(-1)?.page).toBe("/projects");
+  expect(posts.at(-1)?.id).toBe(id);
+
+  // Hidden: it says it left.
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => posts.some((p) => p.leave === true && p.id === id)).toBe(true);
+});
+
+test("presence endpoint: a check-in shows up (marked as yours) and leaving removes it; bad IDs and bots are ignored", async ({ request }) => {
+  const read = async (me: string) => {
+    const response = await request.get(`/api/presence?me=${me}`);
+    return response.status() === 503 ? null : ((await response.json()) as { count: number; visitors: { page: string; you: boolean; country: string | null }[] });
+  };
+  const id = crypto.randomUUID();
+  test.skip((await read(id)) === null, "Upstash isn't connected here");
+
+  expect((await request.post("/api/presence", { data: { id: "not-a-uuid", page: "/" } })).status()).toBe(204);
+  const bot = await request.post("/api/presence", { data: { id, page: "/" }, headers: { "user-agent": "Googlebot/2.1" } });
+  expect(bot.status()).toBe(204);
+  expect((await read(id))!.visitors.some((v) => v.you)).toBe(false);
+
+  await request.post("/api/presence", { data: { id, page: "/projects" } });
+  const mine = (await read(id))!.visitors.find((v) => v.you);
+  expect(mine).toEqual({ country: null, page: "Projects", you: true });
+
+  await request.post("/api/presence", { data: { id, leave: true } });
+  expect((await read(id))!.visitors.some((v) => v.you)).toBe(false);
 });
 
 test("visitor counter: the page reports a visit once per tab session (not for automated browsers); the endpoint only takes POST and turns bots away", async ({ page, request }) => {
