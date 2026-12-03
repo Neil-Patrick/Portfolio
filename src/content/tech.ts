@@ -34,8 +34,11 @@ import scikitlearn from "devicon/icons/scikitlearn/scikitlearn-original.svg";
 import nextjs from "devicon/icons/nextjs/nextjs-plain.svg"; // plain = N cut out of the disc, for the mono mask
 import nodejs from "devicon/icons/nodejs/nodejs-original.svg";
 import postgresql from "devicon/icons/postgresql/postgresql-original.svg";
+import vitest from "devicon/icons/vitest/vitest-original.svg";
 import python from "devicon/icons/python/python-original.svg";
+import playwright from "devicon/icons/playwright/playwright-original.svg";
 import react from "devicon/icons/react/react-original.svg";
+import redis from "devicon/icons/redis/redis-original.svg";
 import reactnative from "devicon/icons/reactnative/reactnative-original.svg";
 import reactrouter from "devicon/icons/reactrouter/reactrouter-original.svg";
 import sass from "devicon/icons/sass/sass-original.svg";
@@ -73,6 +76,7 @@ export const techIcons: Record<string, TechIconData> = {
   "Next.js": { src: nextjs, mono: true },
   React: { src: react },
   "React Native": { src: reactnative },
+  "Expo Router": { src: expo, mono: true },
   Expo: { src: expo, mono: true },
   Vite: { src: vite },
   "React Router": { src: reactrouter },
@@ -90,11 +94,14 @@ export const techIcons: Record<string, TechIconData> = {
   "Node.js": { src: nodejs },
   Express: { src: express, mono: true },
   Laravel: { src: laravel },
+  "Redis (Upstash)": { src: redis },
   // Hosting, tools, design
   Vercel: { src: vercel, mono: true },
   Git: { src: git },
   Docker: { src: docker },
   Jest: { src: jest },
+  Vitest: { src: vitest },
+  Playwright: { src: playwright },
   GitHub: { src: github, mono: true },
   // Contact links (not technologies; listed so the same logo component draws them)
   LinkedIn: { src: linkedin, monoSrc: linkedinPlain },

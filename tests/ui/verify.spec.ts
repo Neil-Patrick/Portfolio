@@ -348,7 +348,9 @@ test("every technology shows an icon, and every logo loads", async ({ page }) =>
     .filter({ has: page.locator('[data-tech-icon="fallback"]') })
     .allInnerTexts();
   // Button chips also contain a project count, so compare only the name (first line).
-  expect(fallbacks.map((t) => t.split("\n")[0].trim()).sort()).toEqual(["NLTK", "SQL", "Turso (libSQL)"]);
+  expect(fallbacks.map((t) => t.split("\n")[0].trim()).sort()).toEqual(
+    ["Framer Motion", "NLTK", "NextAuth.js", "Nodemailer", "Recharts", "SQL", "TanStack Query", "Turso (libSQL)", "Zod"].sort(),
+  );
 
   const broken = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLImageElement>("img[data-tech-icon]")]
@@ -1848,7 +1850,8 @@ test("credential carousel: chronological circle emblems that loop, no scrollbar 
     await expect(tabs.nth(i).locator("[data-emblem]")).toHaveCount(1);
   }
   const x = (i: number) => tabs.nth(i).evaluate((el) => el.getBoundingClientRect().left);
-  expect(await x(1)).toBeGreaterThan(await x(0));
+  // (Polled: the strip sizes itself to its width just after loading.)
+  await expect.poll(async () => (await x(1)) - (await x(0))).toBeGreaterThan(0);
   // It loops: copies of the set sit on either side (hidden from assistive tech).
   await expect(strip.locator("[data-emblem]")).toHaveCount(all.length * 3);
   // No visible scrollbar, and no arrow buttons.

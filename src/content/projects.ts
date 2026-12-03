@@ -40,7 +40,7 @@ export const projects: Project[] = [
     description:
       "A browser tool that checks whether a dataset fits what you're building. Load a CSV, TSV or JSON file (up to 50 MB), say what you need from it (a minimum number of rows, required columns, expected types, how many missing values you'll allow, class balance, whether duplicates are allowed), and get a verdict, Fits, Fits with warnings or Does not fit, with a reason for every check. It also profiles every column, suggests charts with a builder for more, and exports the report as Markdown or JSON. Everything runs in a Web Worker on your device: no uploads, no server, nothing saved. Built on my own.",
     started: "2026-11",
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Figma", "Vercel"],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vitest", "Playwright", "Figma", "Vercel"],
     links: [
       { label: "Live Site", href: "https://datassentials.vercel.app" },
       { label: "Source", href: "https://github.com/Neil-Patrick/Datassentials" },
@@ -64,10 +64,17 @@ export const projects: Project[] = [
       "React",
       "TypeScript",
       "Tailwind CSS",
+      "TanStack Query",
+      "Framer Motion",
+      "Recharts",
+      "Zod",
       "Node.js",
       "Express",
       "Laravel",
+      "NextAuth.js",
+      "Nodemailer",
       "MySQL",
+      "Redis (Upstash)",
       "Jest",
       "Vercel",
     ],
@@ -94,7 +101,7 @@ export const projects: Project[] = [
     description:
       "An Android app that tracks a student's screen time, app usage, phone pickups, and unlocks over a chosen number of days, then sends that data with their GWA to a machine-learning API. The API sorts them into one of six behavioral profiles, from Academic at Risk to High-Functioning Academic, and breaks down their top app categories. A companion Next.js website walks through the same GWA form and results on the web. Built with a class team of eight.",
     started: "2026-01",
-    stack: ["React Native", "Expo", "TypeScript", "React", "Next.js", "Tailwind CSS"],
+    stack: ["React Native", "Expo", "Expo Router", "TypeScript", "React", "Next.js", "Tailwind CSS"],
     links: [
       { label: "App Source", href: "https://github.com/Neil-Patrick/Statera_App" },
       { label: "Website Source", href: "https://github.com/Neil-Patrick/Statera_FrontEnd" },
