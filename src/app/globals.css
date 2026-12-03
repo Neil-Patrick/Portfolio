@@ -1056,6 +1056,185 @@
   }
 }
 
+/* ---------- Compass hologram (src/components/nav/CompassHolo.tsx) ----------
+   The navigation button's rose, projected above a small emitter ring. Layers,
+   outside in: the glitch wrapper (a one-off slice on hover), the tilt (the
+   rose lies back at 42deg and turns upright on hover, in its own perspective),
+   the spin (an idle sway; on hover, a spin-up that settles on north), and the
+   three roses stacked in depth (two dim copies beneath for thickness). */
+.compass-holo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.compass-holo-emitter {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 50%;
+  width: 1.25rem;
+  height: 0.3rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 70%, transparent);
+  box-shadow: 0 0 6px color-mix(in oklab, var(--color-accent) 45%, transparent);
+}
+/* The ring the emitter sends out on hover (hidden at rest). */
+.compass-holo-emitter::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--color-accent);
+  opacity: 0;
+}
+.compass-holo-beam {
+  position: absolute;
+  bottom: 0.32rem;
+  left: 50%;
+  width: 1.25rem;
+  height: 1.6rem;
+  translate: -50% 0;
+  clip-path: polygon(22% 100%, 78% 100%, 100% 0, 0 0);
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent);
+  opacity: 0.6;
+}
+.compass-holo-glitch {
+  display: grid;
+  place-items: center;
+  translate: 0 -0.2rem;
+}
+.compass-holo-tilt {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transform: perspective(110px) rotateX(42deg);
+}
+.compass-holo-spin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+.compass-holo-layer {
+  grid-area: 1 / 1;
+  color: color-mix(in oklab, var(--color-ink) 78%, var(--color-accent));
+}
+.compass-holo-rose {
+  transform: translateZ(4px);
+  filter: drop-shadow(0 0 2.5px color-mix(in oklab, var(--color-accent) 60%, transparent));
+}
+.compass-holo-layer-1 {
+  transform: translateZ(2px);
+  color: var(--color-accent);
+  opacity: 0.3;
+}
+.compass-holo-layer-2 {
+  color: var(--color-accent);
+  opacity: 0.14;
+}
+/* Scanlines across the rose, on its own plane. */
+.compass-holo-scan {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(4.5px);
+  border-radius: 50%;
+  background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-canvas) 35%, transparent) 0 1px, transparent 1px 4px);
+  mask-image: radial-gradient(circle, black 40%, transparent 70%);
+}
+/* Press: a quick squash. */
+.group:active .compass-holo-tilt {
+  scale: 0.88;
+}
+@keyframes compass-sway {
+  0%,
+  100% {
+    rotate: z -10deg;
+  }
+  50% {
+    rotate: z 12deg;
+  }
+}
+@keyframes compass-spin-up {
+  from {
+    rotate: z 0deg;
+  }
+  to {
+    rotate: z 720deg;
+  }
+}
+@keyframes compass-ring-out {
+  0% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.4 2.8;
+  }
+}
+@keyframes compass-glitch {
+  0%,
+  100% {
+    translate: 0 -0.2rem;
+    clip-path: none;
+    filter: none;
+  }
+  25% {
+    translate: -3px -0.2rem;
+    clip-path: inset(10% 0 45% 0);
+    filter: drop-shadow(2px 0 0 rgb(255 0 90 / 0.6)) drop-shadow(-2px 0 0 rgb(0 240 255 / 0.6));
+  }
+  50% {
+    translate: 2px -0.2rem;
+    clip-path: inset(50% 0 5% 0);
+  }
+  75% {
+    translate: -1px -0.2rem;
+    clip-path: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compass-holo {
+    animation: holo-flicker 11s linear 3s infinite;
+  }
+  .compass-holo-tilt {
+    transition:
+      transform 500ms var(--ease-pop),
+      scale 150ms var(--ease-out-soft);
+  }
+  .compass-holo-spin {
+    animation: compass-sway 5s ease-in-out infinite;
+  }
+  .group:is(:hover, :focus-visible) .compass-holo-tilt {
+    transform: perspective(110px) translateY(-3px) rotateX(12deg);
+  }
+  .group:is(:hover, :focus-visible) .compass-holo-spin {
+    animation: compass-spin-up 1s var(--ease-pop) both;
+  }
+  .group:is(:hover, :focus-visible) .compass-holo-glitch {
+    animation: compass-glitch 260ms steps(4, end) 1;
+  }
+  .group:is(:hover, :focus-visible) .compass-holo-emitter::after {
+    animation: compass-ring-out 900ms var(--ease-out-soft) 2;
+  }
+  .group:is(:hover, :focus-visible) .compass-holo-beam {
+    opacity: 1;
+  }
+  /* Facing you, the rose needs no thickness: the copies fade so it reads crisp. */
+  .compass-holo-layer-1,
+  .compass-holo-layer-2 {
+    transition: opacity 300ms var(--ease-out-soft);
+  }
+  .group:is(:hover, :focus-visible) :is(.compass-holo-layer-1, .compass-holo-layer-2) {
+    opacity: 0;
+  }
+  .compass-holo-beam {
+    transition: opacity 300ms var(--ease-out-soft);
+  }
+}
+
 /* ---------- Hologram projector (src/components/hero/HoloProjector.tsx) ----------
    The illustrated avatar stands in a beam of light above a ring emitter.
    Everything is drawn in its final state; data-phase on the root drives the

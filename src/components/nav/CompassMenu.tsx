@@ -11,6 +11,7 @@ import { sections } from "@/content/site";
 import { EASE_OUT_SOFT } from "@/lib/motion";
 import { Icon, SectionIcon } from "../icons";
 import { bearing, bearingOf, nearestIndex, polar, shortestTurn } from "./compass-geometry";
+import { CompassHolo } from "./CompassHolo";
 import { CompassRose } from "./CompassRose";
 
 /**
@@ -69,7 +70,7 @@ export function CompassMenu() {
         title="Navigation"
         className="group link-quiet grid size-11 place-items-center rounded-sm text-ink"
       >
-        <CompassRose size={28} className="transition-transform duration-500 motion-safe:group-hover:rotate-45 motion-safe:group-focus-visible:rotate-45" />
+        <CompassHolo />
       </button>
 
       <dialog

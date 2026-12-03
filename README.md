@@ -104,7 +104,8 @@ src/
   components/
     SiteHeader.tsx     Sticky top bar: name and the compass menu trigger
     nav/               CompassMenu (radial page menu in a native <dialog>), CompassRose
-                       (the rose SVG, also the trigger icon), compass-geometry.ts,
+                       (the rose SVG), CompassHolo (the trigger icon: the rose as a 3D
+                       hologram over an emitter ring), compass-geometry.ts,
                        ScrollRail (the site's scrollbar on every page; DepthGauge on Home),
                        BackToTop (bottom-right circle with a scroll-progress ring)
     SiteFooter.tsx     Open footer on every page: FooterCta ("Let's Build"), status, page and contact links

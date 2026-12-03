@@ -237,7 +237,7 @@ Open fields under an open section header ("Send a Message"); square Raised Surfa
 A notched 16:9 Raised Surface frame. With screenshots, the first fills it and others are thumbnails; without, a labeled "Screenshot Placeholder".
 
 ### Navigation (Compass Menu)
-Kept from the first design and re-tinted: the compass dial with brackets, an aiming needle, Aim Glow on the aimed item.
+Kept from the first design and re-tinted: the compass dial with brackets, an aiming needle, Aim Glow on the aimed item. **The trigger** in the header is the rose as a small 3D hologram (`CompassHolo.tsx`, CSS 3D, no WebGL): tilted back above an emitter ring and faint beam, in teal-white with scanlines, two dim copies beneath for thickness, a needle-like sway and the shared hologram flicker at rest. On hover or keyboard focus it lifts and turns to face you, spins up and settles on north with an overshoot, the emitter sends out two rings and one glitch slices it; a press squashes it. Under reduced motion it stays tilted and still.
 
 ### Scroll Rail
 The site's scrollbar on every page (desktop). A Frame Line track that fills teal down to a glowing circle marker following the scroll; click the rail to jump or drag the marker. Home shows the section gauge instead (a tick per section, the marker springs to the current one).

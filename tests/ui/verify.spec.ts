@@ -163,6 +163,49 @@ test("compass menu links every page and marks the current one", async ({ page })
   );
 });
 
+test("compass button is a 3D hologram: tilted back at rest, turns upright and spins up on hover or focus, still with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/about");
+  const trigger = page.getByRole("button", { name: "Open navigation" });
+  const box = (await trigger.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  const holo = trigger.locator("[data-compass-holo]");
+  await expect(holo).toHaveAttribute("aria-hidden", "true");
+  const tilt = holo.locator(".compass-holo-tilt");
+  const spin = holo.locator(".compass-holo-spin");
+  /** The rose's tilt, from the matrix: 0deg faces you, 90deg lies flat. */
+  const tiltAngle = () =>
+    tilt.evaluate((el) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return (Math.acos(Math.min(1, Math.abs(m.m22))) * 180) / Math.PI;
+    });
+  expect(await tiltAngle()).toBeGreaterThan(30);
+  expect(await spin.evaluate((el) => getComputedStyle(el).animationName)).toBe("compass-sway");
+
+  await trigger.hover();
+  await expect.poll(tiltAngle).toBeLessThan(20);
+  expect(await spin.evaluate((el) => getComputedStyle(el).animationName)).toBe("compass-spin-up");
+
+  // Keyboard focus gets the same.
+  await page.mouse.move(700, 600);
+  await expect.poll(tiltAngle).toBeGreaterThan(30);
+  await trigger.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect.poll(tiltAngle).toBeLessThan(20);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Site navigation" })).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  expect(await spin.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  expect(await holo.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await trigger.hover();
+  expect(await tiltAngle()).toBeGreaterThan(30);
+});
+
 test("compass menu: Escape and the close button close it; arrow keys move the needle", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
