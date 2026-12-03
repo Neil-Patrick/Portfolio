@@ -1,7 +1,7 @@
 /**
- * Projects. All are team projects: GADvance and Untold Diaries with the thesis
- * team, Statera with a class team. Work is shared across the
- * whole stack. Descriptions and stacks come from each project's code, README,
+ * Projects, newest first. Datassentials is Neil's own (the only contributor);
+ * GADvance and Untold Diaries are with the thesis team, Statera with a class
+ * team, where work is shared across the whole stack. Descriptions and stacks come from each project's code, README,
  * and live site (stacks list notable tools, not every small helper library).
  */
 
@@ -33,6 +33,25 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    id: "datassentials",
+    name: "Datassentials",
+    summary: "A dataset checker that tells you if a CSV, TSV or JSON file fits your project, all in your browser.",
+    description:
+      "A browser tool that checks whether a dataset fits what you're building. Load a CSV, TSV or JSON file (up to 50 MB), say what you need from it (a minimum number of rows, required columns, expected types, how many missing values you'll allow, class balance, whether duplicates are allowed), and get a verdict, Fits, Fits with warnings or Does not fit, with a reason for every check. It also profiles every column, suggests charts with a builder for more, and exports the report as Markdown or JSON. Everything runs in a Web Worker on your device: no uploads, no server, nothing saved. Built on my own.",
+    started: "2026-11",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Figma", "Vercel"],
+    links: [
+      { label: "Live Site", href: "https://datassentials.vercel.app" },
+      { label: "Source", href: "https://github.com/Neil-Patrick/Datassentials" },
+    ],
+    images: [
+      {
+        src: "/projects/datassentials/1.webp",
+        alt: "Datassentials: \"Know if your data fits before you build on it.\" beside a fit report reading Does Not Fit, with checks for minimum rows, required columns and duplicate rows, and the app's home screen on a phone",
+      },
+    ],
+  },
   {
     id: "gadvance",
     name: "GADvance",

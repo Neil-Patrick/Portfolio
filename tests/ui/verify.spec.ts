@@ -369,8 +369,10 @@ test("selecting a technology lists the projects that use it", async ({ page }) =
   await typescript.click();
   await expect(typescript).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/#tech-typescript$/);
-  await expect(panel).toContainText(/Used in 3 projects/i);
-  for (const name of ["GADvance", "Statera", "Untold Diaries"]) {
+  const { projects } = await import("../../src/content/projects");
+  const using = projects.filter((p) => p.stack.includes("TypeScript")).map((p) => p.name);
+  await expect(panel).toContainText(new RegExp(`Used in ${using.length} projects`, "i"));
+  for (const name of using) {
     await expect(panel.getByRole("link", { name })).toBeVisible();
   }
 

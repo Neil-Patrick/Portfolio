@@ -171,9 +171,9 @@ export const sections: SiteSection[] = [
     label: "Projects",
     cta: "See All Projects",
     href: "/projects",
-    tab: "Team Builds",
+    tab: "Team and Solo Builds",
     detail:
-      "Team projects: two with my thesis team, one with a class team. We split the work across the whole stack.",
+      "Two projects with my thesis team and one with a class team, where we split the work across the whole stack, and one I built on my own.",
   },
   {
     id: "contact",

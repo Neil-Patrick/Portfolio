@@ -40,12 +40,13 @@ Web first, data and AI next. Neil ships real full-stack web apps with his team n
 
 ## Evidence on Hand
 
-- **Projects** (`src/content/projects.ts`):
+- **Projects** (`src/content/projects.ts`, newest first):
+  - Datassentials: a browser-only dataset checker (CSV, TSV, JSON) that gives a fit verdict with a reason per check, started November 2026; built on his own;
   - GADvance: a Gender and Development learning platform for the university;
   - Statera: an Android app linking phone habits to grades, started January 2026;
   - Untold Diaries: an anonymous message board with an AI cat.
-  - All are team builds: GADvance and Untold Diaries with his thesis teammates, Statera with a class team.
-  - Screenshots: none yet; each project shows a labeled placeholder until Neil adds them.
+  - Team builds: GADvance and Untold Diaries with his thesis teammates, Statera with a class team. Datassentials is solo.
+  - Screenshots: one per project in public/projects/<id>/; GADvance also has a demo video.
 - **Certifications** (`src/content/credentials.ts`): 15 Credly badges, with images in `public/badges/`, in five fields (AI and Data, Web Development, IT Foundations, Design and UX, Project Management). The Credentials page shows them as a looping carousel of emblems in date order, the real badge in the details, and a browse-by-field list below. The featured one is IT Specialist – Artificial Intelligence (Certiport, 2026).
 - **GitHub:** the Pull Shark achievement and live contribution activity.
 - **Education** (shown on the About page): LSPU BS Computer Science (2023 to present), and Laguna Science National High School STEM, With Honors.
