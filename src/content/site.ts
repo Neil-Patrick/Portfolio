@@ -7,7 +7,9 @@ export const site = {
   name: "Neil Patrick Pajadan",
   role: "Computer Science student specializing in Intelligent Systems",
   /** The live site's address: makes link previews (the share image) absolute URLs. */
-  url: "https://pajadan-portfolio.vercel.app",
+  url: "https://pajadan.is-a.dev",
+  /** Where Neil is based: the footer and About's "Based In". (The university stays in San Pablo City.) */
+  location: "Calauan, Laguna",
   intro:
     "I'm a Computer Science student at Laguna State Polytechnic University, graduating in 2027. I build web apps with TypeScript and Next.js, and I'm moving toward data and AI work.",
   /** GitHub login for the home page activity section (stats come from the GitHub API). */
@@ -40,7 +42,7 @@ export const site = {
     "Before university, I took the STEM track at Laguna Science National High School.",
   ],
   /**
-   * The downloadable CV on the About page (public/cv.pdf, Neil's November 2026 CV,
+   * The downloadable CV on the About page (public/cv.pdf, Neil's December 2026 CV,
    * without the phone number on purpose). To update it, replace public/cv.pdf. Setting
    * `href` to null brings back the "Download CV, Coming Soon" placeholder. `fileName`
    * is the name the download is saved under.

@@ -1,7 +1,6 @@
 import { MapPin } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { education } from "@/content/credentials";
 import { sections, site } from "@/content/site";
 import { NEW_TAB_NOTE, isExternal, linkTarget } from "@/lib/links";
 import { FooterCta } from "./FooterCta";
@@ -91,7 +90,7 @@ export function SiteFooter() {
           </p>
           <p className="inline-flex items-center gap-2">
             <Icon icon={MapPin} />
-            {education[0].location}
+            {site.location}
           </p>
         </div>
       </div>

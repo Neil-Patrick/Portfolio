@@ -1611,7 +1611,7 @@ test("Contact page and footer list Email, LinkedIn and GitHub, without a Credly 
 
 test("footer shows the location with a pin icon", async ({ page }) => {
   await page.goto("/");
-  const location = page.locator("footer p", { hasText: "San Pablo City" });
+  const location = page.locator("footer p", { hasText: "Calauan, Laguna" });
   await expect(location.locator("svg")).toHaveCount(1);
 });
 

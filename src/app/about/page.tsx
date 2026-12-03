@@ -23,11 +23,9 @@ const timelineStatus = `${certifications.length + 1} Certifications, ${projects.
 
 export const metadata: Metadata = { title: section.label };
 
-const degree = education[0];
-
 /** Quick facts, all taken from the content files. */
 const facts = [
-  { label: "Based In", value: degree.location },
+  { label: "Based In", value: site.location },
   // A short form of the degree and school (the full names are in Education below).
   { label: "Studying", value: "BS Computer Science, Intelligent Systems, LSPU – San Pablo City Campus" },
   { label: "Graduating", value: "2027 (expected)" },
