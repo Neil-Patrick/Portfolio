@@ -1474,12 +1474,10 @@ test("home status section: after Projects and before Contact, listed in the gaug
   const section = page.locator("#status");
   await expect(section.getByRole("heading", { level: 2, name: "System Status" })).toBeVisible();
   for (const name of ["Uptime", "Visitors"]) await expect(section.getByRole("heading", { level: 3, name })).toBeVisible();
-  // The running time always shows (it needs no service); the live check and the visitors show their data or say they aren't connected.
+  // The running time always shows (it needs no service); the visitors show their data or say they aren't connected.
   await expect(section.locator("[data-running-time]")).toBeVisible();
-  await expect(section.getByText(/Counted from the first commit, on 17 Nov 2026/)).toBeVisible();
-  const uptimeConnected = (await section.locator("[data-site-state]:not([data-site-state=unknown])").count()) > 0;
   const visitorsConnected = (await section.locator("[data-visitor-counts]").count()) > 0;
-  await expect(section.locator("[data-not-connected]")).toHaveCount(Number(!uptimeConnected) + Number(!visitorsConnected));
+  await expect(section.locator("[data-not-connected]")).toHaveCount(Number(!visitorsConnected));
   if (visitorsConnected) await expect(section.locator("[data-live-presence]")).toBeVisible();
 
   await page.setViewportSize({ width: 375, height: 800 });

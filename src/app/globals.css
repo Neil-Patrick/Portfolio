@@ -31,8 +31,6 @@
   --color-on-accent: #04110f; /* text on accent */
   --color-focus: var(--color-accent); /* focus rings */
   /* Site status (Home's status section only): a day or state that wasn't fully up. */
-  --color-status-degraded: #f5b85c;
-  --color-status-down: #ff6b6b;
 
   /* Light tile behind dark brand logos (src/content/tech.ts). */
   --color-logo-backing: #ededed;
