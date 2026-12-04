@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { homeIndex, sections, site } from "../../src/content/site";
 import { INTRO_SEEN_KEY } from "../../src/lib/intro";
 import { bearing } from "../../src/components/nav/compass-geometry";
@@ -23,20 +23,6 @@ test.beforeEach(async ({ page }) => {
     } catch {}
   }, INTRO_SEEN_KEY);
 });
-
-/**
- * Hovers a tile of Home's gliding project strip: rests the mouse on the strip
- * (off every tile, in its top padding) until it eases to a stop, brings the
- * tile to the middle with keyboard focus, then hovers it (a fresh pointer
- * entry, since the mouse was off the tiles).
- */
-async function hoverProjectTile(page: Page, tile: Locator) {
-  const box = (await page.locator(".project-strip-viewport").boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + 4);
-  await page.waitForTimeout(1800);
-  await tile.focus();
-  await tile.hover();
-}
 
 /** Collects console errors and uncaught exceptions from the moment it is called. */
 function collectErrors(page: Page) {
@@ -556,9 +542,9 @@ test("with full motion: home animates, scrolls, and hovers without errors", asyn
     await page.waitForTimeout(150);
   }
   await page.waitForTimeout(800);
-  const card = page.locator("#projects [data-real] a").first();
+  const card = page.locator("#projects a").first();
   await card.scrollIntoViewIfNeeded();
-  await hoverProjectTile(page, card);
+  await card.hover();
   await page.waitForTimeout(300);
 
   // Everything revealed by now is fully visible.
@@ -1296,120 +1282,114 @@ test("one section per screen: every page's sections, and the Let's Build sign-of
   }
 });
 
-test("home project tiles: each shows its thumbnail inside the link, scan-wipes in when scrolled into view, and zooms with a View Project tag on hover", async ({ page }) => {
+test("home project cards: each shows its thumbnail inside the link, scan-wipes in when scrolled into view, and zooms with a View Project tag on hover", async ({ page }) => {
   const { projects } = await import("../../src/content/projects");
   const errors = collectErrors(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const section = page.locator("#projects");
-  // Every tile holds its thumbnail inside its link (in the reachable copy of the strip).
+  // Every card holds its thumbnail inside its link (the cards not in the middle are inert, so look in the DOM).
   for (const project of projects.filter((p) => p.images?.length)) {
-    const card = section.locator(`[data-real] a.project-card[href="/projects#${project.id}"]`);
+    const card = section.locator(`a.project-card[href="/projects#${project.id}"]`);
     await expect(card.locator(".scan-image img")).toHaveAttribute("alt", project.images![0].alt);
   }
   await expect(section.locator(".scan-image[data-shown]"), "not before it is seen").toHaveCount(0);
   await section.evaluate((el) => el.scrollIntoView());
+  // The middle card and the one peeking beside it.
   await expect.poll(() => section.locator(".scan-image[data-shown]").count()).toBeGreaterThanOrEqual(2);
 
-  const card = section.locator("[data-real] a.project-card").nth(1);
+  const card = section.locator("[data-active] a.project-card");
   const img = card.locator(".scan-image img");
-  await page.mouse.move(5, 5);
   await page.waitForTimeout(1500);
   const rest = await transformOf(img);
   const tag = card.locator(".card-tag");
   await expect.poll(() => tag.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.1);
-  await hoverProjectTile(page, card);
+  await card.hover();
   await expect.poll(() => transformOf(img), { message: "zooms on hover" }).not.toBe(rest);
   await expect.poll(() => tag.evaluate((el) => Number(getComputedStyle(el).opacity)), { message: "View Project tag" }).toBeGreaterThan(0.9);
   expect(errors, "console errors").toEqual([]);
 });
 
-test("home project strip: screenshot tiles glide on their own in an endless loop, stop on hover and on keyboard focus (that tile centred), drag without following the link, no buttons", async ({ page }) => {
+test("home projects carousel: rotates on its own, pauses on hover and with the Pause button, moves by dots, keys and swipe (no arrow buttons)", async ({ page }) => {
   const { projects } = await import("../../src/content/projects");
   const errors = collectErrors(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.install();
   await page.goto("/");
-  const strip = page.getByRole("region", { name: "Highlighted projects" });
-  // One reachable copy, each tile a link named after its project; the loop's copies are inert and hidden.
-  const real = strip.locator("[data-real] a.project-card");
-  await expect(real).toHaveCount(projects.length);
-  for (const [i, project] of projects.entries()) {
-    await expect(real.nth(i)).toHaveAttribute("href", `/projects#${project.id}`);
-    await expect(real.nth(i)).toHaveAttribute("aria-label", project.name);
-  }
-  const copies = strip.locator("[data-tile]:not([data-real])");
-  expect(await copies.count()).toBe(projects.length * 3);
-  expect(await copies.evaluateAll((els) => els.every((el) => el.hasAttribute("inert") && el.getAttribute("aria-hidden") === "true"))).toBe(true);
-  await expect(strip.getByRole("button")).toHaveCount(0);
-  await expect(strip).not.toContainText(projects[0].summary);
+  const carousel = page.getByRole("region", { name: "Highlighted projects" });
+  await expect(carousel).toHaveAttribute("aria-roledescription", "carousel");
+  const slides = carousel.locator('[aria-roledescription="slide"]');
+  await expect(slides).toHaveCount(projects.length);
+  const active = () => carousel.locator("[data-active]").getAttribute("aria-label");
+  await expect.poll(active).toBe(`1 of ${projects.length}: ${projects[0].name}`);
+  // Only the middle card can be reached: the others are inert (their links can't take focus).
+  await expect(carousel.locator("[data-active] a.project-card")).toHaveAttribute("href", `/projects#${projects[0].id}`);
+  const peekLink = carousel.locator('[aria-roledescription="slide"]:not([data-active]) a.project-card').first();
+  await expect(peekLink.locator("xpath=ancestor::*[@inert]")).toHaveCount(1);
+  expect(await peekLink.evaluate((el) => (el.focus(), document.activeElement === el))).toBe(false);
 
-  const track = strip.locator(".project-strip-track");
-  const offset = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  // Scrolled into view (and the pointer elsewhere), it moves on by itself after 6s.
   await page.locator("#projects").evaluate((el) => el.scrollIntoView());
   await page.mouse.move(5, 5);
-  await page.waitForTimeout(1500);
-  const a = await offset();
-  await page.waitForTimeout(1000);
-  expect(await offset(), "glides left on its own").toBeLessThan(a - 15);
+  await page.clock.runFor(6500);
+  await expect.poll(active).toBe(`2 of ${projects.length}: ${projects[1].name}`);
 
-  // Hover: it eases to a stop.
-  const viewport = strip.locator(".project-strip-viewport");
-  const box = (await viewport.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForTimeout(1500);
-  const held = await offset();
-  await page.waitForTimeout(800);
-  expect(Math.abs((await offset()) - held), "stopped while hovered").toBeLessThan(1);
-
-  // A mouse drag moves it, and the tile under the pointer isn't followed.
-  await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 - i * 25, box.y + box.height / 2);
-  expect(held - (await offset()), "follows the drag").toBeCloseTo(200, -1);
-  await page.mouse.up();
-  await expect(page).toHaveURL(/\/$/);
-
-  // Keyboard: focusing a tile stops the strip with that tile on screen.
+  // Hovering pauses it.
+  await carousel.locator("[data-active]").hover();
+  await page.clock.runFor(8000);
+  await expect.poll(active).toContain("2 of");
   await page.mouse.move(5, 5);
-  await real.nth(2).focus();
-  await page.waitForTimeout(600);
-  const tile = (await real.nth(2).boundingBox())!;
-  expect(tile.x).toBeGreaterThanOrEqual(box.x);
-  expect(tile.x + tile.width).toBeLessThanOrEqual(box.x + box.width);
-  const focusedAt = await offset();
-  await page.waitForTimeout(800);
-  expect(Math.abs((await offset()) - focusedAt), "stopped while focused").toBeLessThan(1);
+
+  // Pause stops it for good; Play starts it again.
+  const toggle = carousel.locator("[data-carousel-toggle]");
+  await toggle.click();
+  await expect(toggle).toHaveText(/Play/);
+  await page.mouse.move(5, 5);
+  await page.clock.runFor(13000);
+  await expect.poll(active).toContain("2 of");
+
+  // No prev/next arrow buttons; dots and keys move it (keys wrapping round at the ends).
+  await expect(carousel.getByRole("button", { name: /^(Next|Previous) project$/ })).toHaveCount(0);
+  await carousel.getByRole("button", { name: `Show project 1: ${projects[0].name}` }).click();
+  await expect.poll(active).toContain("1 of");
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(active).toContain(`${projects.length} of`);
+  await carousel.getByRole("button", { name: `Show project 3: ${projects[2].name}` }).click();
+  await expect.poll(active).toContain("3 of");
+  await expect(carousel.getByRole("button", { name: `Show project 3: ${projects[2].name}` })).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(active).toContain("2 of");
+  await expect(carousel.locator("p[aria-live]")).toHaveAttribute("aria-live", "polite");
+
+  // A mouse drag to the left moves to the next one, without following the card's link.
+  await page.waitForTimeout(900); // let the slide finish moving before measuring it
+  const box = (await carousel.locator("[data-active]").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 - i * 20, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect.poll(active).toContain("3 of");
+  await expect(page).toHaveURL(/\/$/);
   expect(errors, "console errors").toEqual([]);
 });
 
-test("home project strip: on a tablet, tabbing through the tiles keeps each focused tile on screen", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto("/");
-  const real = page.locator("#projects [data-real] a.project-card");
-  const view = (await page.locator(".project-strip-viewport").boundingBox())!;
-  for (let i = 0; i < (await real.count()); i++) {
-    await real.nth(i).focus();
-    await page.waitForTimeout(400);
-    const box = (await real.nth(i).boundingBox())!;
-    expect(box.x, `tile ${i + 1}`).toBeGreaterThanOrEqual(view.x - 1);
-    expect(box.x + box.width, `tile ${i + 1}`).toBeLessThanOrEqual(view.x + view.width + 1);
-  }
-});
-
-test("home project strip: never moves on its own under reduced motion, and fits a phone", async ({ page }) => {
+test("home projects carousel: still under reduced motion (starts paused, Play available), and fits a phone", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 800 });
+  await page.clock.install();
   await page.goto("/");
+  const carousel = page.getByRole("region", { name: "Highlighted projects" });
   await page.locator("#projects").evaluate((el) => el.scrollIntoView());
-  const track = page.locator(".project-strip-track");
-  const offset = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-  await page.waitForTimeout(500);
-  const a = await offset();
-  await page.waitForTimeout(1500);
-  expect(await offset()).toBe(a);
+  await expect(carousel.locator("[data-carousel-toggle]")).toHaveText(/Play/);
+  await page.clock.runFor(13000);
+  await expect(carousel.locator("[data-active]")).toHaveAttribute("aria-label", /^1 of/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  for (const button of await carousel.getByRole("button").all()) {
+    const b = (await button.boundingBox())!;
+    expect(Math.min(b.width, b.height), "touch target").toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("GADvance demo: a muted loop plays over its screenshot on hover (Home and Projects), never under reduced motion; the files are served", async ({ page, request }) => {
@@ -1423,19 +1403,25 @@ test("GADvance demo: a muted loop plays over its screenshot on hover (Home and P
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const [path, frame] of [
-    ["/", '#projects [data-real] a.project-card[href="/projects#gadvance"]'],
+    ["/", '#projects [data-active] a.project-card[href="/projects#gadvance"]'],
     ["/projects", "#gadvance [data-project-media]"],
   ] as const) {
     await page.goto(path);
+    if (path === "/") {
+      // Bring GADvance to the middle of the carousel first (only the middle card can be reached).
+      const index = projects.findIndex((p) => p.id === "gadvance");
+      const dot = page.getByRole("button", { name: `Show project ${index + 1}: GADvance` });
+      await dot.scrollIntoViewIfNeeded();
+      await dot.click();
+    }
     const target = page.locator(frame);
     await target.scrollIntoViewIfNeeded();
     const clip = target.locator("[data-hover-video]");
     await expect(clip).toHaveAttribute("aria-hidden", "true");
     expect(await clip.evaluate((el: HTMLVideoElement) => el.muted && el.loop && el.preload === "none")).toBe(true);
     await expect(clip).toHaveCSS("opacity", "0");
-    if (path === "/") await hoverProjectTile(page, target);
-    else await target.hover();
-    await expect(clip, `${path}: plays on hover`).toHaveAttribute("data-playing", "true", { timeout: 10_000 });
+    await target.hover();
+    await expect(clip, `${path}: plays on hover`).toHaveAttribute("data-playing", "true");
     await expect.poll(() => clip.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
     await page.mouse.move(5, 5);
     await expect(clip).not.toHaveAttribute("data-playing");
