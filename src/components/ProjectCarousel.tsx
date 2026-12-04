@@ -38,15 +38,16 @@ const useReduceMotion = () =>
  * It pauses while hovered, while anything in it has keyboard focus, while
  * touched, when the tab is hidden and when it is off screen. The Pause/Play
  * button stops it for good (WCAG 2.2.2), and under reduced motion it starts
- * stopped, with an instant swap; Play still starts it. Move it with the dots,
- * a swipe or mouse drag, the left and right arrow keys, or a click on a
- * peeking card (no prev/next arrow buttons, by Neil's choice). The peeking cards are inert, so keyboard and screen
+ * stopped, with an instant swap; Play still starts it. Move it with a swipe or
+ * mouse drag, the left and right arrow keys, or a click on a peeking card (no
+ * arrow buttons or dots, by Neil's choice). `action` (Home's "See All Projects"
+ * arrow) sits beside the Pause button. The peeking cards are inert, so keyboard and screen
  * reader users only meet the one in the middle; a polite live region names the
  * new project after a manual move (never while it rotates on its own).
  *
  * The cards themselves are rendered on the server (`slides`); this only moves them.
  */
-export function ProjectCarousel({ slides, names }: { slides: ReactNode[]; names: string[] }) {
+export function ProjectCarousel({ slides, names, action }: { slides: ReactNode[]; names: string[]; action?: ReactNode }) {
   const count = slides.length;
   const reduceMotion = useReduceMotion();
   const [index, setIndex] = useState(0);
@@ -195,7 +196,7 @@ export function ProjectCarousel({ slides, names }: { slides: ReactNode[]; names:
                 <div inert={!active} className="h-full">
                   {slide}
                 </div>
-                {/* A peeking card: a click brings it to the middle (pointer only; keyboard uses the controls). */}
+                {/* A peeking card: a click brings it to the middle (pointer only; keyboard uses the arrow keys). */}
                 {!active && (
                   <div aria-hidden className="cursor-hand-point absolute inset-0" onClick={() => goTo(i, true)} />
                 )}
@@ -210,29 +211,7 @@ export function ProjectCarousel({ slides, names }: { slides: ReactNode[]; names:
         <span aria-hidden className="block h-px w-full bg-line-strong">
           <span ref={bar} className="project-carousel-bar block h-full origin-left bg-accent" style={{ transform: "scaleX(0)" }} />
         </span>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
-            <ul className="flex items-center" aria-label="Choose a project">
-              {names.map((name, i) => (
-                <li key={name}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(i, true)}
-                    aria-label={`Show project ${i + 1}: ${name}`}
-                    aria-current={i === index || undefined}
-                    className="group grid size-11 place-items-center"
-                  >
-                    <span
-                      aria-hidden
-                      className={`block h-0.5 transition-[width,background-color] duration-300 ${
-                        i === index ? "w-6 bg-accent" : "w-3 bg-line-strong group-hover:bg-ink-muted group-focus-visible:bg-ink-muted"
-                      }`}
-                    />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setChoice(!playing)}
@@ -242,6 +221,7 @@ export function ProjectCarousel({ slides, names }: { slides: ReactNode[]; names:
             <Icon icon={playing ? Pause : Play} />
             <span className="hud-label text-sm">{playing ? "Pause" : "Play"}</span>
           </button>
+          {action}
         </div>
       </div>
 

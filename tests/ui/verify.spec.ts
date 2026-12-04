@@ -1311,7 +1311,7 @@ test("home project cards: each shows its thumbnail inside the link, scan-wipes i
   expect(errors, "console errors").toEqual([]);
 });
 
-test("home projects carousel: rotates on its own, pauses on hover and with the Pause button, moves by dots, keys and swipe (no arrow buttons)", async ({ page }) => {
+test("home projects carousel: rotates on its own, pauses on hover and with the Pause button, moves by keys and swipe (no arrow buttons or dots), See All Projects beside Pause", async ({ page }) => {
   const { projects } = await import("../../src/content/projects");
   const errors = collectErrors(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -1346,19 +1346,26 @@ test("home projects carousel: rotates on its own, pauses on hover and with the P
   const toggle = carousel.locator("[data-carousel-toggle]");
   await toggle.click();
   await expect(toggle).toHaveText(/Play/);
+  // The See All Projects arrow sits on the same row as the Pause/Play button.
+  const seeAll = carousel.getByRole("link", { name: "See All Projects", exact: true });
+  const [t, l] = [(await toggle.boundingBox())!, (await seeAll.boundingBox())!];
+  expect(Math.abs(t.y + t.height / 2 - (l.y + l.height / 2))).toBeLessThan(4);
+  expect(l.x - (t.x + t.width)).toBeLessThan(40);
   await page.mouse.move(5, 5);
   await page.clock.runFor(13000);
   await expect.poll(active).toContain("2 of");
 
-  // No prev/next arrow buttons; dots and keys move it (keys wrapping round at the ends).
-  await expect(carousel.getByRole("button", { name: /^(Next|Previous) project$/ })).toHaveCount(0);
-  await carousel.getByRole("button", { name: `Show project 1: ${projects[0].name}` }).click();
+  // No arrow buttons or dots; the keys move it, wrapping round at the ends.
+  await expect(carousel.getByRole("button", { name: /^(Next|Previous) project$|^Show project/ })).toHaveCount(0);
+  await toggle.focus();
+  await page.keyboard.press("ArrowLeft");
   await expect.poll(active).toContain("1 of");
   await page.keyboard.press("ArrowLeft");
   await expect.poll(active).toContain(`${projects.length} of`);
-  await carousel.getByRole("button", { name: `Show project 3: ${projects[2].name}` }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
   await expect.poll(active).toContain("3 of");
-  await expect(carousel.getByRole("button", { name: `Show project 3: ${projects[2].name}` })).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("ArrowLeft");
   await expect.poll(active).toContain("2 of");
   await expect(carousel.locator("p[aria-live]")).toHaveAttribute("aria-live", "polite");
@@ -1392,7 +1399,7 @@ test("home projects carousel: still under reduced motion (starts paused, Play av
   }
 });
 
-test("GADvance demo: a muted loop plays over its screenshot on hover (Home and Projects), never under reduced motion; the files are served", async ({ page, request }) => {
+test("GADvance demo: a muted loop plays over its screenshot on hover on the Projects page (not Home), never under reduced motion; the files are served", async ({ page, request }) => {
   const { projects } = await import("../../src/content/projects");
   const video = projects.find((p) => p.id === "gadvance")!.video!;
   for (const path of [video.preview.webm, video.preview.mp4, video.demo, video.poster]) {
@@ -1402,18 +1409,11 @@ test("GADvance demo: a muted loop plays over its screenshot on hover (Home and P
   const errors = collectErrors(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [path, frame] of [
-    ["/", '#projects [data-active] a.project-card[href="/projects#gadvance"]'],
-    ["/projects", "#gadvance [data-project-media]"],
-  ] as const) {
+  // Home's cards are screenshot only: no demo loop there.
+  await page.goto("/");
+  await expect(page.locator("#projects [data-hover-video]")).toHaveCount(0);
+  for (const [path, frame] of [["/projects", "#gadvance [data-project-media]"]] as const) {
     await page.goto(path);
-    if (path === "/") {
-      // Bring GADvance to the middle of the carousel first (only the middle card can be reached).
-      const index = projects.findIndex((p) => p.id === "gadvance");
-      const dot = page.getByRole("button", { name: `Show project ${index + 1}: GADvance` });
-      await dot.scrollIntoViewIfNeeded();
-      await dot.click();
-    }
     const target = page.locator(frame);
     await target.scrollIntoViewIfNeeded();
     const clip = target.locator("[data-hover-video]");
