@@ -1,9 +1,9 @@
 /**
  * Technical skills, grouped as on the CV (Data and Machine Learning added November 2026), plus Node.js, Express, Laravel, and Sass
  * from the CV's project lines, and the main tools found in the project repos
- * (React Native, Expo, Vite, Docker, Jest; and, added December 2026 from the repos' dependencies,
- * TanStack Query, Framer Motion, Recharts, Zod, Expo Router, NextAuth.js, Nodemailer, Redis,
- * Vitest and Playwright). Every project stack name must match one of these exactly;
+ * (React Native, Expo, Vite, Docker, Jest; and, added December 2026, Redis (Upstash), Vitest and
+ * Playwright). Helper libraries (TanStack Query, Zod, Recharts, NextAuth.js, Nodemailer, Papa Parse...)
+ * are deliberately left out: a skill is a language, framework, platform or tool. Every project stack name must match one of these exactly;
  * logos live in tech.ts. Proficiency tiers come later (ask before adding).
  */
 
@@ -21,16 +21,11 @@ export const skillGroups: SkillGroup[] = [
       "React",
       "React Native",
       "Expo",
-      "Expo Router",
       "React Router",
       "Vite",
       "Tailwind CSS",
       "Bootstrap",
       "Sass (SCSS)",
-      "TanStack Query",
-      "Framer Motion",
-      "Recharts",
-      "Zod",
     ],
   },
   { name: "Data and Machine Learning", skills: ["pandas", "NumPy", "scikit-learn", "NLTK"] },
@@ -44,8 +39,6 @@ export const skillGroups: SkillGroup[] = [
       "Node.js",
       "Express",
       "Laravel",
-      "NextAuth.js",
-      "Nodemailer",
       "Redis (Upstash)",
     ],
   },
@@ -70,16 +63,11 @@ export const techDescriptions: Record<string, string> = {
   React: "A JavaScript library for building user interfaces from reusable components.",
   "React Native": "A framework for building native iOS and Android apps with React.",
   Expo: "A toolkit and platform that makes building, running, and shipping React Native apps easier.",
-  "Expo Router": "File-based routing for Expo and React Native apps: each file in the app folder is a screen.",
   "React Router": "A routing library for React apps that maps URLs to pages, and a full-stack framework in its own right.",
   Vite: "A fast build tool and development server for modern web projects.",
   "Tailwind CSS": "A utility-first CSS framework for styling directly in the markup.",
   Bootstrap: "A CSS framework of ready-made, responsive layout and interface components.",
   "Sass (SCSS)": "A CSS extension that adds variables, nesting, and reusable styles.",
-  "TanStack Query": "A library for fetching, caching, and updating server data in React apps.",
-  "Framer Motion": "An animation library for React, for gestures, transitions, and layout animations.",
-  Recharts: "A charting library for React, built from composable SVG components.",
-  Zod: "A TypeScript library for describing data shapes and validating input against them.",
   // Data and Machine Learning
   pandas: "A Python library for loading, cleaning, and analysing tables of data.",
   NumPy: "The core Python library for fast numerical computing with arrays.",
@@ -93,8 +81,6 @@ export const techDescriptions: Record<string, string> = {
   "Node.js": "A runtime that runs JavaScript on servers and the command line.",
   Express: "A minimal web framework for building APIs and servers with Node.js.",
   Laravel: "A PHP web framework with routing, an ORM, and authentication built in.",
-  "NextAuth.js": "An authentication library for Next.js: sign-in, sessions, and providers (now also called Auth.js).",
-  Nodemailer: "A Node.js library for sending email from a server.",
   "Redis (Upstash)": "Redis, a fast in-memory key-value store, hosted serverless by Upstash.",
   // Hosting and Deployment
   Vercel: "A cloud platform for deploying websites and frontend apps, made by the creators of Next.js.",

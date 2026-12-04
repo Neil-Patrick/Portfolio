@@ -348,9 +348,7 @@ test("every technology shows an icon, and every logo loads", async ({ page }) =>
     .filter({ has: page.locator('[data-tech-icon="fallback"]') })
     .allInnerTexts();
   // Button chips also contain a project count, so compare only the name (first line).
-  expect(fallbacks.map((t) => t.split("\n")[0].trim()).sort()).toEqual(
-    ["Framer Motion", "NLTK", "NextAuth.js", "Nodemailer", "Recharts", "SQL", "TanStack Query", "Turso (libSQL)", "Zod"].sort(),
-  );
+  expect(fallbacks.map((t) => t.split("\n")[0].trim()).sort()).toEqual(["NLTK", "SQL", "Turso (libSQL)"]);
 
   const broken = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLImageElement>("img[data-tech-icon]")]
@@ -646,16 +644,17 @@ test("depth gauge fills with the scroll: passed sections' ticks light teal, the 
   expect(height).toBeLessThan(40);
 });
 
-test("progress rail on section pages: a tick per screen, lit teal once the fill passes it", async ({ page }) => {
+test("progress rail on section pages: a smooth fill with no ticks (ticks are Home's alone), following the scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/credentials");
   const rail = page.locator("[data-scroll-rail]");
   await expect(rail).toBeVisible();
-  const ticks = rail.locator("[data-tick]");
-  await expect.poll(() => ticks.count()).toBeGreaterThan(0);
-  await expect(rail.locator("[data-tick][data-passed]")).toHaveCount(0);
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect.poll(async () => (await rail.locator("[data-tick][data-passed]").count()) === (await ticks.count())).toBe(true);
+  await expect(rail.locator("[data-tick]")).toHaveCount(0);
+  const fill = () => rail.locator("[data-fill]").evaluate((el) => el.getBoundingClientRect().height / el.parentElement!.getBoundingClientRect().height);
+  expect(await fill()).toBeLessThan(0.05);
+  await page.evaluate(() => window.scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) / 2, behavior: "instant" }));
+  await expect.poll(fill).toBeGreaterThan(0.4);
+  expect(await fill()).toBeLessThan(0.6);
 });
 
 test("depth gauge is hidden on phones and absent on other pages", async ({ page }) => {

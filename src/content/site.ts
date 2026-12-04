@@ -15,9 +15,9 @@ export const site = {
   launched: "2026-11-17T19:01:21+08:00",
   /**
    * The year Neil's first portfolio went online (an earlier site, not always up since), shown under
-   * the running time as "Portfolio online since 2023". A year only, since the counter covers this site.
+   * the running time as "Portfolio online since 2024". A year only, since the counter covers this site.
    */
-  portfolioSince: 2023,
+  portfolioSince: 2024,
   /** Where Neil is based: the footer and About's "Based In". (The university stays in San Pablo City.) */
   location: "Calauan, Laguna",
   intro:

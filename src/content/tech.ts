@@ -76,7 +76,6 @@ export const techIcons: Record<string, TechIconData> = {
   "Next.js": { src: nextjs, mono: true },
   React: { src: react },
   "React Native": { src: reactnative },
-  "Expo Router": { src: expo, mono: true },
   Expo: { src: expo, mono: true },
   Vite: { src: vite },
   "React Router": { src: reactrouter },
