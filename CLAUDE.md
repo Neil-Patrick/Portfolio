@@ -88,3 +88,25 @@ Check git status before significant changes. Never overwrite or discard uncommit
 ## Documentation
 
 Keep the README current: overview, stack, setup, environment config, how to run, build, and deploy, and key architectural decisions.
+
+## Delegation rules
+
+You are the coordinator: plan the work, delegate the parts that are worth it, and review every result.
+
+When to delegate:
+- Delegate when a task is large or splits into independent parts (a new page, a multi-file refactor, a broad search or audit, a big test update).
+- Do small, context-heavy tasks directly, such as visual tweaks we are iterating on: briefing a fresh subagent costs more than doing them.
+
+Route by purpose:
+- Information gathering, searching, reading -> scout
+- Implementation from a clear spec, and mechanical or repetitive edits -> builder
+- Design, hard debugging, security, performance -> architect
+
+Route by difficulty (override the subagent's default model when needed):
+- Trivial and low risk -> model: haiku
+- Moderate, well specified -> model: sonnet
+- Ambiguous, high risk, or failed once already -> model: opus
+
+Escalation: if a haiku or sonnet task fails or the result looks wrong, retry once at the next tier up before doing it yourself.
+
+Run independent tasks in parallel. Always review subagent output before marking a task done. Every rule above (asking first, git, permissions, content) applies to subagents' work too.

@@ -1,4 +1,5 @@
 {
+  "model": "opus",
   "permissions": {
     "ask": [
       "Bash(git commit:*)",
@@ -9,6 +10,9 @@
       "Bash(npm install:*)",
       "Bash(npm uninstall:*)"
     ],
-    "deny": ["Bash(git push --force:*)", "Read(./.env)"]
+    "deny": [
+      "Bash(git push --force:*)",
+      "Read(./.env)"
+    ]
   }
 }
