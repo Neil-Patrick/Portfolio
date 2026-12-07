@@ -1,5 +1,5 @@
 /**
- * Projects, newest first. Datassentials is Neil's own (the only contributor);
+ * Projects, newest first. Craftside and Datassentials are Neil's own (the only contributor);
  * GADvance and Untold Diaries are with the thesis team, Statera with a class
  * team, where work is shared across the whole stack. Descriptions and stacks come from each project's code, README,
  * and live site (stacks list notable tools, not every small helper library).
@@ -33,6 +33,25 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    id: "craftside",
+    name: "Craftside",
+    summary: "A Minecraft-inspired 2D side-scroller with a built-in enchanting and anvil guide.",
+    description:
+      "A fan-made, Minecraft-inspired website you play: pick a character and walk across pixel-art plains, with parallax mountains and forest under a sky that follows the time of day in the Philippines, to a portal. Its Enchanting Guide (press Q anywhere) shows what an enchanting table offers for any item, bookshelf count and level, and works out the cheapest order to combine enchanted books on an anvil, following Minecraft Java Edition 26.3. It plays with keyboard or touch controls and remembers your settings. The characters and art are original; it is not an official Minecraft product. Built on my own.",
+    started: "2026-12",
+    stack: ["Phaser", "TypeScript", "Vite", "Playwright", "Vercel"],
+    links: [
+      { label: "Live Site", href: "https://craftside-brown.vercel.app" },
+      { label: "Source", href: "https://github.com/Neil-Patrick/Craftside" },
+    ],
+    images: [
+      {
+        src: "/projects/craftside/1.webp",
+        alt: "Craftside in a desktop browser: a pixel-art character on grassy plains between a purple portal under a \"Lapis and Lore\" sign and a red \"Coming Soon\" portal, and the same world on a phone with touch arrows and a Sprint button",
+      },
+    ],
+  },
   {
     id: "datassentials",
     name: "Datassentials",

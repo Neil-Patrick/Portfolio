@@ -173,7 +173,7 @@ export const sections: SiteSection[] = [
     href: "/projects",
     tab: "Team and Solo Builds",
     detail:
-      "Two projects with my thesis team and one with a class team, where we split the work across the whole stack, and one I built on my own.",
+      "Two projects with my thesis team and one with a class team, where we split the work across the whole stack, and two I built on my own.",
   },
   {
     id: "contact",

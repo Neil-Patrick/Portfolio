@@ -82,6 +82,7 @@ export const techIcons: Record<string, TechIconData> = {
   "Tailwind CSS": { src: tailwindcss },
   Bootstrap: { src: bootstrap },
   "Sass (SCSS)": { src: sass },
+  // Phaser has no devicon logo: neutral glyph
   // Data and machine learning (NLTK has no devicon logo: neutral glyph)
   pandas: { src: pandas, darkBacking: true },
   NumPy: { src: numpy },
