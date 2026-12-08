@@ -49,7 +49,7 @@ export const projects: Project[] = [
     images: [
       {
         src: "/projects/craftside/1.webp",
-        alt: "Craftside on a laptop, showing its main menu (the pixel-art Craftside logo over Play, How to Play, Settings and About), and on a phone, a character standing on a stone platform on grassy plains with touch arrows",
+        alt: "Craftside: the headline 'Walk the plains. Plan your enchants.' beside a laptop showing a character on a stone path across pixel-art plains toward a purple portal, and a phone showing the main menu with Play, How to Play, Settings and About",
       },
     ],
   },
