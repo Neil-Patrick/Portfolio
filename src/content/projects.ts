@@ -2,7 +2,8 @@
  * Projects, newest first. Craftside and Datassentials are Neil's own (the only contributor);
  * GADvance and Untold Diaries are with the thesis team, Statera with a class
  * team, where work is shared across the whole stack. Descriptions and stacks come from each project's code, README,
- * and live site (stacks list notable tools, not every small helper library).
+ * and live site. Stacks list only what each project is built with (languages, frameworks,
+ * databases and services); everyday tools (Figma, Vercel, test runners, editors) are left out.
  */
 
 export type Project = {
@@ -38,17 +39,17 @@ export const projects: Project[] = [
     name: "Craftside",
     summary: "A Minecraft-inspired 2D side-scroller with a built-in enchanting and anvil guide.",
     description:
-      "A fan-made, Minecraft-inspired website you play: pick a character and walk across pixel-art plains, with parallax mountains and forest under a sky that follows the time of day in the Philippines, to a portal. Its Enchanting Guide (press Q anywhere) shows what an enchanting table offers for any item, bookshelf count and level, and works out the cheapest order to combine enchanted books on an anvil, following Minecraft Java Edition 26.3. It plays with keyboard or touch controls and remembers your settings. The characters and art are original; it is not an official Minecraft product. Built on my own.",
+      "A fan-made guide to Minecraft features that you explore like a game: pick a character, walk across pixel-art plains to a portal, and plan your enchantments with its enchanting and anvil guide. Not an official Minecraft product. Built on my own.",
     started: "2026-12",
-    stack: ["Phaser", "TypeScript", "Vite", "Playwright", "Vercel"],
+    stack: ["Phaser", "TypeScript", "Vite"],
     links: [
-      { label: "Live Site", href: "https://craftside-brown.vercel.app" },
+      { label: "Live Site", href: "https://craftside-guide.vercel.app" },
       { label: "Source", href: "https://github.com/Neil-Patrick/Craftside" },
     ],
     images: [
       {
         src: "/projects/craftside/1.webp",
-        alt: "Craftside in a desktop browser: a pixel-art character on grassy plains between a purple portal under a \"Lapis and Lore\" sign and a red \"Coming Soon\" portal, and the same world on a phone with touch arrows and a Sprint button",
+        alt: "Craftside on a laptop, showing its main menu (the pixel-art Craftside logo over Play, How to Play, Settings and About), and on a phone, a character standing on a stone platform on grassy plains with touch arrows",
       },
     ],
   },
@@ -57,9 +58,9 @@ export const projects: Project[] = [
     name: "Datassentials",
     summary: "A dataset checker that tells you if a CSV, TSV or JSON file fits your project, all in your browser.",
     description:
-      "A browser tool that checks whether a dataset fits what you're building. Load a CSV, TSV or JSON file (up to 50 MB), say what you need from it (a minimum number of rows, required columns, expected types, how many missing values you'll allow, class balance, whether duplicates are allowed), and get a verdict, Fits, Fits with warnings or Does not fit, with a reason for every check. It also profiles every column, suggests charts with a builder for more, and exports the report as Markdown or JSON. Everything runs in a Web Worker on your device: no uploads, no server, nothing saved. Built on my own.",
+      "A browser tool that tells you whether a dataset fits what you're building. Load a file, say what you need from it, and get a clear verdict with a reason for every check. Your data never leaves your device. Built on my own.",
     started: "2026-11",
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vitest", "Playwright", "Figma", "Vercel"],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     links: [
       { label: "Live Site", href: "https://datassentials.vercel.app" },
       { label: "Source", href: "https://github.com/Neil-Patrick/Datassentials" },
@@ -76,7 +77,7 @@ export const projects: Project[] = [
     name: "GADvance",
     summary: "A Gender and Development learning platform for our university.",
     description:
-      "A web platform for the Gender and Development (GAD) office at our university in San Pablo City, Laguna. It teaches gender-equality topics through learning modules with lessons, quizzes, and assessments that suggest topics to review, tracks each learner's progress, and gives the office participation analytics.",
+      "A learning platform for our university's Gender and Development office. Students learn gender-equality topics through lessons and quizzes, and the office can see how they're progressing. Built with my thesis team.",
     started: "2026-02",
     stack: [
       "Next.js",
@@ -88,8 +89,6 @@ export const projects: Project[] = [
       "Laravel",
       "MySQL",
       "Redis (Upstash)",
-      "Jest",
-      "Vercel",
     ],
     links: [
       { label: "Live Site", href: "https://gadvance.vercel.app" },
@@ -112,7 +111,7 @@ export const projects: Project[] = [
     name: "Statera",
     summary: "An Android app that links students' phone habits to their grades.",
     description:
-      "An Android app that tracks a student's screen time, app usage, phone pickups, and unlocks over a chosen number of days, then sends that data with their GWA to a machine-learning API. The API sorts them into one of six behavioral profiles, from Academic at Risk to High-Functioning Academic, and breaks down their top app categories. A companion Next.js website walks through the same GWA form and results on the web. Built with a class team of eight.",
+      "An Android app that shows students how their phone habits relate to their grades. It tracks how they use their phone, then sorts them into one of six study profiles, from Academic at Risk to High-Functioning Academic. Built with a class team of eight.",
     started: "2026-01",
     stack: ["React Native", "Expo", "TypeScript", "React", "Next.js", "Tailwind CSS"],
     links: [
@@ -131,7 +130,7 @@ export const projects: Project[] = [
     name: "Untold Diaries",
     summary: "An anonymous board for messages left unsaid, with an AI cat that reacts as you write.",
     description:
-      "An anonymous message board. Write a message to someone, optionally attach a song from Spotify, and anyone can browse the messages or search them by recipient name. While you write, a \"therapist cat\" powered by an AI model through OpenRouter reacts to your draft with a short, supportive reply. Its prompt keeps replies brief, matches the writer's language (English, Filipino, or Taglish), and points anyone who mentions self-harm toward a crisis hotline; only free models are allowed, with fallback lines when the quota runs out. A captcha keeps spam out.",
+      "An anonymous board for messages left unsaid. Write to someone, attach a song if you like, and a friendly AI cat reacts to your words as you write. Built with my thesis team.",
     started: "2025-05",
     stack: [
       "Next.js",
@@ -140,7 +139,6 @@ export const projects: Project[] = [
       "Sass (SCSS)",
       "Tailwind CSS",
       "Turso (libSQL)",
-      "Vercel",
     ],
     links: [
       { label: "Live Site", href: "https://untold-diaries.vercel.app" },
