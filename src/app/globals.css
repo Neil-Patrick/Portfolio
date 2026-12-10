@@ -669,12 +669,12 @@
 /* ---------- Loading screen (src/components/intro/, src/lib/intro.ts) ----------
    Shown only while <html data-intro> is "play" or "skip": every full load of
    Home (a refresh included), with motion allowed (decided before first paint). Timeline, about
-   6.25s (time the page uses to preload), in two acts after a CRT power-on and flicker:
-   1. data (0.4-2.9s): the progress bar and the system check printing, "Access Granted",
+   3.1s (time the page uses to preload), in two acts after a CRT power-on and flicker:
+   1. data (0.2-1.45s): the progress bar and the system check printing, "Access Granted",
       then the data jolts and wipes off the screen;
-   2. the logo (3.1-5.45s): the NP logo alone, centred and enlarged, tracing in, igniting,
+   2. the logo (1.55-2.7s): the NP logo alone, centred and enlarged, tracing in, igniting,
       glitching, its sparkle spinning in, then a last flicker;
-   then the CRT power-off squashes the lit logo into a bright line and a dot (5.45-5.9s),
+   then the CRT power-off squashes the lit logo into a bright line and a dot (2.7-2.95s),
    and the overlay clears. A click or key ("skip") fades it at once. */
 .intro {
   display: none;
@@ -690,7 +690,7 @@
   overflow: hidden;
   background-color: var(--color-canvas);
   color: var(--color-ink);
-  animation: intro-out 350ms ease-in 5900ms forwards;
+  animation: intro-out 175ms ease-in 2950ms forwards;
 }
 :root[data-intro="skip"] .intro {
   animation: intro-skip 300ms ease-out forwards;
@@ -737,18 +737,18 @@
 /* The screen's content switches on and off like a CRT, flickering in between. */
 .intro-screen {
   animation:
-    intro-crt-on 450ms var(--ease-out-soft) both,
-    intro-flicker 900ms steps(1, end) 420ms both,
-    intro-crt-off 450ms ease-in 5450ms forwards;
+    intro-crt-on 225ms var(--ease-out-soft) both,
+    intro-flicker 450ms steps(1, end) 210ms both,
+    intro-crt-off 225ms ease-in 2725ms forwards;
 }
 /* Act 1 ends: the status line and the data block jolt twice and wipe off upward. */
 .intro-data {
-  animation: intro-data-out 400ms steps(8, end) 2850ms forwards;
+  animation: intro-data-out 200ms steps(8, end) 1425ms forwards;
 }
 /* Act 2 ends: the logo flickers, and stays lit so the CRT power-off squashes it into a
    bright line and a dot (the TV switching off), rather than blinking out to an empty screen first. */
 .intro-logo-stage {
-  animation: intro-logo-flicker 350ms steps(1, end) 5100ms both;
+  animation: intro-logo-flicker 175ms steps(1, end) 2550ms both;
 }
 /* The NP logo (src/components/intro/IntroLogo.tsx): each letter's outline traces in
    teal (--trace-delay staggers them), the letter then ignites solid with a flicker
@@ -759,12 +759,12 @@
   stroke-dashoffset: 1;
   filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-accent) 60%, transparent));
   animation:
-    intro-trace 420ms var(--ease-out-soft) var(--trace-delay) forwards,
-    intro-outline-dim 700ms ease-out 4400ms forwards;
+    intro-trace 210ms var(--ease-out-soft) var(--trace-delay) forwards,
+    intro-outline-dim 350ms ease-out 2200ms forwards;
 }
 /* Hidden until its turn (backwards fill of the 0% frame), then it ends solid (the 100% frame). */
 .intro-logo-fill path {
-  animation: intro-ignite 700ms steps(1, end) calc(var(--trace-delay) + 330ms) both;
+  animation: intro-ignite 350ms steps(1, end) calc(var(--trace-delay) + 165ms) both;
 }
 .intro-logo-glitch {
   pointer-events: none;
@@ -774,12 +774,12 @@
 .intro-logo-glitch-a {
   color: var(--color-accent);
   animation:
-    intro-glitch-a 1s steps(1, end) 4100ms forwards;
+    intro-glitch-a 500ms steps(1, end) 2050ms forwards;
 }
 .intro-logo-glitch-b {
   color: color-mix(in oklab, var(--color-accent) 35%, var(--color-ink));
   animation:
-    intro-glitch-b 1s steps(1, end) 4150ms forwards;
+    intro-glitch-b 500ms steps(1, end) 2075ms forwards;
 }
 .intro-logo-scan {
   /* The logo file matches the SVG's viewBox, so "contain" lines the mask up with the letters. */
@@ -790,25 +790,25 @@
     transparent 1px 4px
   );
   opacity: 0;
-  animation: intro-scan-on 400ms ease-out 4100ms forwards;
+  animation: intro-scan-on 200ms ease-out 2050ms forwards;
 }
 .intro-sparkle-star {
   transform-box: fill-box;
   transform-origin: center;
   animation:
-    intro-sparkle-in 650ms var(--ease-pop) 4150ms both,
-    intro-sparkle-glow 1.4s ease-in-out 4800ms infinite;
+    intro-sparkle-in 325ms var(--ease-pop) 2075ms both,
+    intro-sparkle-glow 1.4s ease-in-out 2400ms infinite;
 }
 .intro-spark-ring {
   transform-box: fill-box;
   transform-origin: center;
   opacity: 0;
   /* "forwards": holding the first frame (a visible ring) while waiting would show it in act 1. */
-  animation: intro-spark-ring 750ms ease-out 4200ms forwards;
+  animation: intro-spark-ring 375ms ease-out 2100ms forwards;
 }
 .intro-granted {
   opacity: 0;
-  animation: intro-granted 500ms steps(1, end) 2250ms forwards;
+  animation: intro-granted 250ms steps(1, end) 1125ms forwards;
 }
 
 @keyframes intro-out {

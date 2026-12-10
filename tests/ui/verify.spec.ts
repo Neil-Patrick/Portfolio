@@ -1110,7 +1110,7 @@ test("loading screen: plays on the first home visit with the real counts, preloa
   expect(errors, "console errors").toEqual([]);
 });
 
-test("loading screen: data and Access Granted first, then the NP logo alone (not the name), centred and enlarged; about 6 seconds, clears on its own, then the name tunes in", async ({ context }) => {
+test("loading screen: data and Access Granted first, then the NP logo alone (not the name), centred and enlarged; about 3 seconds, clears on its own, then the name tunes in", async ({ context }) => {
   const page = await freshPage(context, "no-preference");
   await page.goto("/", { waitUntil: "commit" });
   await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
@@ -1124,13 +1124,26 @@ test("loading screen: data and Access Granted first, then the NP logo alone (not
 
   // Act 1, the data: Access Granted shows while the logo hasn't started.
   const opacity = (locator: ReturnType<Page["locator"]>) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
-  await page.waitForTimeout(2650);
+  // The timeline is short, so the checks pause the overlay's CSS animations at a moment of its
+  // timeline (in ms from its start) instead of racing it; `play` lets it run on from there.
+  const seekIntro = (ms: number | "play") =>
+    page.evaluate((t) => {
+      const overlay = document.querySelector("[data-intro-overlay]");
+      for (const a of overlay?.getAnimations({ subtree: true }) ?? []) {
+        if (t === "play") a.play();
+        else {
+          a.pause();
+          a.currentTime = t;
+        }
+      }
+    }, ms);
+  await seekIntro(1500);
   expect(await opacity(overlay.locator(".intro-granted")), "Access Granted shown in act 1").toBeGreaterThan(0.9);
   expect(await opacity(logo.locator(".intro-logo-fill path").first()), "logo not yet").toBeLessThan(0.1);
 
   // Act 2, the logo alone: the data has left, and the logo is centred and enlarged.
-  await page.waitForTimeout(1250);
-  expect(await introState(page), "still on screen after 3 seconds").toBe("play");
+  await seekIntro(2150);
+  expect(await introState(page), "still on screen at 2 seconds").toBe("play");
   for (const data of await overlay.locator(".intro-data").all()) expect(await opacity(data), "data gone in act 2").toBeLessThan(0.05);
   const box = (await logo.boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - 720), "centred across").toBeLessThan(1440 * 0.02);
@@ -1138,6 +1151,7 @@ test("loading screen: data and Access Granted first, then the NP logo alone (not
   expect(box.height, "enlarged").toBeGreaterThanOrEqual(900 * 0.4);
   expect(box.x, "fits the screen").toBeGreaterThanOrEqual(0);
   expect(box.x + box.width, "fits the screen").toBeLessThanOrEqual(1440);
+  await seekIntro("play");
   await expect(page.locator("html")).toHaveAttribute("data-intro", "done", { timeout: 6000 });
   await expect(page.locator("[data-intro-overlay]")).toBeHidden();
   // Then the name tunes in: every scanline slice locks to 0.

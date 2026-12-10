@@ -33,7 +33,7 @@ const leader = <span className="min-w-4 flex-1 border-b border-dotted border-lin
  * alone, centred and enlarged, tracing in letter by letter, igniting and
  * glitching, its sparkle spinning in, until a CRT power-off squashes it into a
  * bright line and a dot, like a TV switching off, and reveals the landing. IntroController handles skipping and preloading and the
- * handoff. It lasts about 6 seconds, or until a click or key.
+ * handoff. It lasts about 3 seconds, or until a click or key.
  * Decorative for assistive tech: everything here is also on the page.
  */
 export function IntroLoader() {
@@ -54,19 +54,19 @@ export function IntroLoader() {
               <span className="relative h-1.5 flex-1 bg-line">
                 <span
                   className="boot-fill absolute inset-0 bg-accent"
-                  style={cssVars({ "--fill-delay": "400ms", "--fill-duration": "1900ms" })}
+                  style={cssVars({ "--fill-delay": "200ms", "--fill-duration": "950ms" })}
                 />
               </span>
               <span className="shrink-0 text-accent tabular-nums">
                 <span
                   className="boot-count"
-                  style={cssVars({ "--to": 100, "--count-delay": "400ms", "--count-duration": "1900ms" })}
+                  style={cssVars({ "--to": 100, "--count-delay": "200ms", "--count-duration": "950ms" })}
                 />
                 %
               </span>
             </div>
 
-            <dl className="mt-5 grid max-w-md gap-2" style={cssVars({ "--row-start": "550ms", "--row-step": "320ms" })}>
+            <dl className="mt-5 grid max-w-md gap-2" style={cssVars({ "--row-start": "275ms", "--row-step": "160ms" })}>
               {checks.map((check, i) => (
                 <div key={check.label} className="boot-row flex items-baseline gap-3" style={cssVars({ "--i": i })}>
                   <dt className="flex flex-1 items-baseline gap-3 hud-label text-xs text-ink-muted sm:text-sm">

@@ -11,7 +11,7 @@ const LETTERS = [
   { id: "p", d: "M296,136 H384 L416,168 V248 L384,280 H296 Z M296,192 H360 V224 H296 Z" },
 ];
 /** When each letter starts tracing, in ms from page load: act 2 of the loader's CSS timeline, after the data has gone. */
-const TRACE_DELAYS = [3150, 3280, 3410, 3540];
+const TRACE_DELAYS = [1575, 1640, 1705, 1770];
 const VIEW_BOX = "80 120 352 272";
 const SPARKLE = "M0,-1 Q0,0 1,0 Q0,0 0,1 Q0,0 -1,0 Q0,0 0,-1 Z";
 
