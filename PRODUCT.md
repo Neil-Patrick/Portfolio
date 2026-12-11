@@ -25,7 +25,7 @@ Web first, data and AI next. Neil ships real full-stack web apps with his team n
 
 ## Operating Context
 
-- **Loader:** every full load of Home (a refresh included) opens with a ~5-second loading screen that preloads assets and continues on any click or key. It never shows with reduced motion, nor when navigating to Home within the site.
+- **Loader:** every full load of Home (a refresh included) opens with a ~3.5-second loading screen that preloads assets and continues on any click or key. It never shows with reduced motion, nor when navigating to Home within the site.
 - **Navigation:** a compass menu, which can be dragged with a finger on touch. Home is a short single scroll (landing, Projects), and every page ends with the "Let's Build" contact block in the footer; the Career Timeline and GitHub Activity sit on the About page, and each section also has its own page. On desktop a custom scroll rail on the right edge is the scrollbar on every page, and a back-to-top button appears past the middle of any page.
 - **Theme and devices:** dark only since the November 2026 "Signal" redesign (light mode was removed so one canvas could be tuned properly). Visitors arrive on both phones and desktops.
 - **Verification:** visitors check claims against external profiles: GitHub and LinkedIn links, and each badge's own Credly verification page (the Credly profile link was removed from Contact and the footer at Neil's request).

@@ -1110,7 +1110,7 @@ test("loading screen: plays on the first home visit with the real counts, preloa
   expect(errors, "console errors").toEqual([]);
 });
 
-test("loading screen: data and Access Granted first, then the NP logo alone (not the name), centred and enlarged; about 3 seconds, clears on its own, then the name tunes in", async ({ context }) => {
+test("loading screen: the NP logo (not the name) traces in big and centred while the data prints, then Access Granted; about 3.5 seconds, clears on its own, then the name tunes in", async ({ context }) => {
   const page = await freshPage(context, "no-preference");
   await page.goto("/", { waitUntil: "commit" });
   await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
@@ -1122,7 +1122,6 @@ test("loading screen: data and Access Granted first, then the NP logo alone (not
   await expect(logo.locator("[data-sparkle]")).toHaveCount(1);
   await expect(overlay).not.toContainText(site.name, { ignoreCase: true });
 
-  // Act 1, the data: Access Granted shows while the logo hasn't started.
   const opacity = (locator: ReturnType<Page["locator"]>) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
   // The timeline is short, so the checks pause the overlay's CSS animations at a moment of its
   // timeline (in ms from its start) instead of racing it; `play` lets it run on from there.
@@ -1137,18 +1136,39 @@ test("loading screen: data and Access Granted first, then the NP logo alone (not
         }
       }
     }, ms);
+  // Together: the logo traces in while the data prints, and Access Granted hasn't landed yet.
+  const readout = overlay.locator("[data-intro-readout]");
   await seekIntro(1500);
-  expect(await opacity(overlay.locator(".intro-granted")), "Access Granted shown in act 1").toBeGreaterThan(0.9);
-  expect(await opacity(logo.locator(".intro-logo-fill path").first()), "logo not yet").toBeLessThan(0.1);
+  expect(await opacity(logo.locator(".intro-logo-outline path").first()), "logo tracing").toBeGreaterThan(0.9);
+  expect(await opacity(readout.locator(".boot-row").first()), "data printing").toBeGreaterThan(0.9);
+  expect(await opacity(overlay.locator(".intro-granted")), "Access Granted not yet").toBeLessThan(0.1);
 
-  // Act 2, the logo alone: the data has left, and the logo is centred and enlarged.
-  await seekIntro(2150);
-  expect(await introState(page), "still on screen at 2 seconds").toBe("play");
-  for (const data of await overlay.locator(".intro-data").all()) expect(await opacity(data), "data gone in act 2").toBeLessThan(0.05);
-  const box = (await logo.boundingBox())!;
+  // Then Access Granted lands with the logo lit, centred and large, clear of the status line and the data.
+  await seekIntro(2300);
+  // Read in one step, so nothing on the page can run in between.
+  const at = await page.evaluate(() => {
+    const q = (selector: string) => document.querySelector(`[data-intro-overlay] ${selector}`)!;
+    const rect = (selector: string) => q(selector).getBoundingClientRect().toJSON() as DOMRect;
+    const opacityOf = (selector: string) => Number(getComputedStyle(q(selector)).opacity);
+    return {
+      state: document.documentElement.dataset.intro,
+      granted: opacityOf(".intro-granted"),
+      lit: opacityOf(".intro-logo-fill path"),
+      box: rect("[data-intro-logo]"),
+      status: rect("[data-intro-status]"),
+      data: rect("[data-intro-readout]"),
+    };
+  });
+  expect(at.state, "still on screen at 2.3 seconds").toBe("play");
+  expect(at.granted, "Access Granted shown").toBeGreaterThan(0.9);
+  expect(at.lit, "logo lit").toBeGreaterThan(0.9);
+  const { box, status, data } = at;
   expect(Math.abs(box.x + box.width / 2 - 720), "centred across").toBeLessThan(1440 * 0.02);
-  expect(Math.abs(box.y + box.height / 2 - 450), "centred down").toBeLessThan(900 * 0.02);
-  expect(box.height, "enlarged").toBeGreaterThanOrEqual(900 * 0.4);
+  const spaceMiddle = (status.y + status.height + data.y) / 2;
+  expect(Math.abs(box.y + box.height / 2 - spaceMiddle), "centred between the status line and the data").toBeLessThan(900 * 0.03);
+  expect(box.y, "below the status line").toBeGreaterThanOrEqual(status.y + status.height);
+  expect(box.y + box.height, "above the data").toBeLessThanOrEqual(data.y);
+  expect(box.height, "large").toBeGreaterThanOrEqual(900 * 0.4);
   expect(box.x, "fits the screen").toBeGreaterThanOrEqual(0);
   expect(box.x + box.width, "fits the screen").toBeLessThanOrEqual(1440);
   await seekIntro("play");

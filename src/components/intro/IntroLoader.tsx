@@ -27,13 +27,13 @@ const leader = <span className="min-w-4 flex-1 border-b border-dotted border-lin
  * of Home, motion allowed; src/lib/intro.ts), so the page never
  * flashes first. Rendered by the root layout, first in <body> and outside the
  * page transition (whose fade would hide it until JavaScript loads). The look and timeline
- * are CSS (globals.css, "Loading screen"), in two acts after a CRT power-on:
- * first the data (the progress bar, a system check with real numbers, "Access
- * Granted"), which then glitches and wipes off the screen; then the NP logo
- * alone, centred and enlarged, tracing in letter by letter, igniting and
- * glitching, its sparkle spinning in, until a CRT power-off squashes it into a
- * bright line and a dot, like a TV switching off, and reveals the landing. IntroController handles skipping and preloading and the
- * handoff. It lasts about 3 seconds, or until a click or key.
+ * are CSS (globals.css, "Loading screen"), one act after a CRT power-on: the
+ * NP logo, centred and large, traces in letter by letter and ignites while the
+ * data prints at the bottom-left (the progress bar, a system check with real
+ * numbers); "Access Granted" lands as the logo glitches and its sparkle spins
+ * in, then a CRT power-off squashes the screen into a bright line and a dot,
+ * like a TV switching off, and reveals the landing. IntroController handles skipping and preloading and the
+ * handoff. It lasts about 3.5 seconds, or until a click or key.
  * Decorative for assistive tech: everything here is also on the page.
  */
 export function IntroLoader() {
@@ -41,32 +41,37 @@ export function IntroLoader() {
     <>
       <div aria-hidden className="intro" data-intro-overlay>
         <div className="intro-roll" />
-        {/* Act 1, three rows: the status line at the top, the data block centered, an empty row below for balance. */}
-        <div className="intro-screen relative z-1 grid h-full grid-rows-[1fr_auto_1fr] px-6 py-8 sm:px-12 sm:py-10">
-          <p className="intro-data flex items-center gap-2 self-start hud-label text-xs text-ink-muted sm:text-sm">
+        {/* Three rows: the status line at the top, the logo centred in the space between, the data block at the bottom-left. */}
+        <div className="intro-screen relative z-1 grid h-full grid-rows-[auto_1fr_auto] gap-4 px-6 py-8 sm:px-12 sm:py-10">
+          <p data-intro-status className="flex items-center gap-2 self-start hud-label text-xs text-ink-muted sm:text-sm">
             Establishing Connection
             <span className="boot-cursor inline-block h-3.5 w-2 bg-accent" />
           </p>
 
-          <div className="intro-data mx-auto w-full max-w-3xl">
+          {/* The NP logo, centred and large, tracing in while the data prints. */}
+          <div className="pointer-events-none grid min-h-0 place-items-center">
+            <IntroLogo />
+          </div>
+
+          <div data-intro-readout className="w-full max-w-sm">
             <div className="flex items-center gap-3 hud-label text-xs text-ink-muted sm:text-sm">
               <span className="shrink-0">Loading Portfolio</span>
               <span className="relative h-1.5 flex-1 bg-line">
                 <span
                   className="boot-fill absolute inset-0 bg-accent"
-                  style={cssVars({ "--fill-delay": "200ms", "--fill-duration": "950ms" })}
+                  style={cssVars({ "--fill-delay": "300ms", "--fill-duration": "1400ms" })}
                 />
               </span>
               <span className="shrink-0 text-accent tabular-nums">
                 <span
                   className="boot-count"
-                  style={cssVars({ "--to": 100, "--count-delay": "200ms", "--count-duration": "950ms" })}
+                  style={cssVars({ "--to": 100, "--count-delay": "300ms", "--count-duration": "1400ms" })}
                 />
                 %
               </span>
             </div>
 
-            <dl className="mt-5 grid max-w-md gap-2" style={cssVars({ "--row-start": "275ms", "--row-step": "160ms" })}>
+            <dl className="mt-4 grid gap-1.5" style={cssVars({ "--row-start": "400ms", "--row-step": "240ms" })}>
               {checks.map((check, i) => (
                 <div key={check.label} className="boot-row flex items-baseline gap-3" style={cssVars({ "--i": i })}>
                   <dt className="flex flex-1 items-baseline gap-3 hud-label text-xs text-ink-muted sm:text-sm">
@@ -97,14 +102,9 @@ export function IntroLoader() {
               </div>
             </dl>
 
-            <p className="intro-granted mt-6 font-display text-2xl font-bold tracking-widest text-accent uppercase sm:text-3xl">
+            <p className="intro-granted mt-4 font-display text-xl font-bold tracking-widest text-accent uppercase sm:text-2xl">
               Access Granted
             </p>
-          </div>
-
-          {/* Act 2: the logo alone, centred and enlarged to fit the screen, once the data has gone. */}
-          <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <IntroLogo />
           </div>
         </div>
       </div>
