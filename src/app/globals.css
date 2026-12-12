@@ -84,9 +84,6 @@
   --spacing-rail: calc(
     (max(0px, (100vw - var(--container-page)) / 2) + var(--spacing-gutter)) / 2 - 1.375rem
   );
-  /* The NP logo's height in the loading screen: large, but it always fits
-     (capped by the screen's height, and by its width since the logo is 1.29 times as wide as tall). */
-  --spacing-intro-logo: min(42svh, 60vw);
   /* Breathing room at the top and bottom of every full-screen section. */
   --spacing-screen: clamp(4rem, 2rem + 8svh, 8rem);
 
@@ -669,12 +666,9 @@
 /* ---------- Loading screen (src/components/intro/, src/lib/intro.ts) ----------
    Shown only while <html data-intro> is "play" or "skip": every full load of
    Home (a refresh included), with motion allowed (decided before first paint). Timeline, about
-   3.6s (time the page uses to preload), one act after a CRT power-on and flicker:
-   - the NP logo, centred and large, traces in and ignites (0.45-1.9s) while the data prints
-     at the bottom-left (the progress bar and the system check, 0.3-1.9s);
-   - "Access Granted" lands (2.2s) as the logo glitches and its sparkle spins in (1.9-2.6s),
-     then a last flicker;
-   then the CRT power-off squashes the whole screen into a bright line and a dot (2.8-3.25s),
+   3.4s (time the page uses to preload): after a CRT power-on and flicker, the boot process
+   prints in the centre (the progress bar and the system check, 0.3-1.9s), "Access Granted"
+   lands (2.2s), then the CRT power-off squashes it into a bright line and a dot (2.6-3.05s),
    and the overlay clears. A click or key ("skip") fades it at once. */
 .intro {
   display: none;
@@ -690,7 +684,7 @@
   overflow: hidden;
   background-color: var(--color-canvas);
   color: var(--color-ink);
-  animation: intro-out 350ms ease-in 3250ms forwards;
+  animation: intro-out 350ms ease-in 3050ms forwards;
 }
 :root[data-intro="skip"] .intro {
   animation: intro-skip 300ms ease-out forwards;
@@ -739,68 +733,7 @@
   animation:
     intro-crt-on 450ms var(--ease-out-soft) both,
     intro-flicker 900ms steps(1, end) 420ms both,
-    intro-crt-off 450ms ease-in 2800ms forwards;
-}
-/* The end: the logo flickers, and stays lit so the CRT power-off squashes it into a
-   bright line and a dot (the TV switching off), rather than blinking out to an empty screen first. */
-.intro-logo-stage {
-  animation: intro-logo-flicker 350ms steps(1, end) 2450ms both;
-}
-/* The NP logo (src/components/intro/IntroLogo.tsx): each letter's outline traces in
-   teal (--trace-delay staggers them), the letter then ignites solid with a flicker
-   and the outline dims to a glow; two sliced copies glitch over it, in and once
-   more near the end; faint scanlines run over its shape; the sparkle comes last. */
-.intro-logo-outline path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-accent) 60%, transparent));
-  animation:
-    intro-trace 420ms var(--ease-out-soft) var(--trace-delay) forwards,
-    intro-outline-dim 700ms ease-out 1700ms forwards;
-}
-/* Hidden until its turn (backwards fill of the 0% frame), then it ends solid (the 100% frame). */
-.intro-logo-fill path {
-  animation: intro-ignite 700ms steps(1, end) calc(var(--trace-delay) + 330ms) both;
-}
-.intro-logo-glitch {
-  pointer-events: none;
-  clip-path: inset(50% 0 50% 0);
-}
-/* "forwards", not "both": holding the first frame while waiting would show a slice early. */
-.intro-logo-glitch-a {
-  color: var(--color-accent);
-  animation:
-    intro-glitch-a 1s steps(1, end) 1900ms forwards;
-}
-.intro-logo-glitch-b {
-  color: color-mix(in oklab, var(--color-accent) 35%, var(--color-ink));
-  animation:
-    intro-glitch-b 1s steps(1, end) 1925ms forwards;
-}
-.intro-logo-scan {
-  /* The logo file matches the SVG's viewBox, so "contain" lines the mask up with the letters. */
-  mask: url("/brand/np-mark-white.svg") left center / contain no-repeat;
-  background: repeating-linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--color-canvas) 55%, transparent) 0 1px,
-    transparent 1px 4px
-  );
-  opacity: 0;
-  animation: intro-scan-on 400ms ease-out 1900ms forwards;
-}
-.intro-sparkle-star {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    intro-sparkle-in 650ms var(--ease-pop) 1950ms both,
-    intro-sparkle-glow 1.4s ease-in-out 2600ms infinite;
-}
-.intro-spark-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  /* "forwards": holding the first frame (a visible ring) while waiting would show it before its moment. */
-  animation: intro-spark-ring 750ms ease-out 2000ms forwards;
+    intro-crt-off 450ms ease-in 2600ms forwards;
 }
 .intro-granted {
   opacity: 0;
@@ -882,137 +815,6 @@
     transform: scale(0, 0.004);
     filter: brightness(6);
     opacity: 0;
-  }
-}
-@keyframes intro-logo-flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0.2;
-  }
-  40% {
-    opacity: 1;
-  }
-  60% {
-    opacity: 0.35;
-  }
-}
-@keyframes intro-trace {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes intro-outline-dim {
-  to {
-    opacity: 0.35;
-  }
-}
-@keyframes intro-scan-on {
-  to {
-    opacity: 1;
-  }
-}
-@keyframes intro-sparkle-in {
-  from {
-    opacity: 0;
-    transform: scale(0) rotate(-90deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-@keyframes intro-sparkle-glow {
-  50% {
-    filter: drop-shadow(0 0 10px var(--color-accent));
-  }
-}
-@keyframes intro-spark-ring {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.2);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.6);
-  }
-}
-/* The flicker-on steps for the logo's letters igniting; ends solid. */
-@keyframes intro-ignite {
-  0% {
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0.15;
-  }
-  30% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 0.5;
-  }
-  62%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes intro-glitch-a {
-  0% {
-    clip-path: inset(0 0 82% 0);
-    translate: -6px 0;
-  }
-  14% {
-    clip-path: inset(38% 0 40% 0);
-    translate: 5px 0;
-  }
-  28% {
-    clip-path: inset(70% 0 8% 0);
-    translate: -4px 0;
-  }
-  42% {
-    clip-path: inset(12% 0 62% 0);
-    translate: 3px 0;
-  }
-  56% {
-    clip-path: inset(55% 0 22% 0);
-    translate: -5px 0;
-  }
-  70%,
-  100% {
-    clip-path: inset(50% 0 50% 0);
-    translate: 0 0;
-  }
-}
-@keyframes intro-glitch-b {
-  0% {
-    clip-path: inset(60% 0 15% 0);
-    translate: 6px 0;
-  }
-  16% {
-    clip-path: inset(8% 0 70% 0);
-    translate: -5px 0;
-  }
-  32% {
-    clip-path: inset(44% 0 34% 0);
-    translate: 4px 0;
-  }
-  48% {
-    clip-path: inset(80% 0 4% 0);
-    translate: -3px 0;
-  }
-  64% {
-    clip-path: inset(25% 0 52% 0);
-    translate: 5px 0;
-  }
-  78%,
-  100% {
-    clip-path: inset(50% 0 50% 0);
-    translate: 0 0;
   }
 }
 @keyframes intro-granted {

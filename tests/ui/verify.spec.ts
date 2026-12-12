@@ -1058,12 +1058,12 @@ const introState = (page: Page) => page.evaluate(() => document.documentElement.
 test("loading screen: plays on the first home visit with the real counts, preloads, continues on a click, and plays again on a reload", async ({ context }) => {
   const page = await freshPage(context, "no-preference");
   const errors = collectErrors(page);
-  // Watch from the first byte: the loader is decided before first paint and lasts about 5s.
+  // Watch from the first byte: the loader is decided before first paint and lasts about 3.5s.
   await page.goto("/", { waitUntil: "commit" });
   const overlay = page.locator("[data-intro-overlay]");
   await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
   await expect(overlay).toBeVisible();
-  await expect(overlay.locator("[data-intro-logo]")).toBeVisible();
+  await expect(overlay.locator("[data-intro-readout]")).toBeVisible();
   await expect(overlay).toContainText(site.availability);
 
   // The numbers count up in CSS (drawn by ::after), so check the values they count to.
@@ -1110,16 +1110,13 @@ test("loading screen: plays on the first home visit with the real counts, preloa
   expect(errors, "console errors").toEqual([]);
 });
 
-test("loading screen: the NP logo (not the name) traces in big and centred while the data prints, then Access Granted; about 3.5 seconds, clears on its own, then the name tunes in", async ({ context }) => {
+test("loading screen: the boot process (not the name) prints centred, then Access Granted; about 3.5 seconds, clears on its own, then the name tunes in", async ({ context }) => {
   const page = await freshPage(context, "no-preference");
   await page.goto("/", { waitUntil: "commit" });
   await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
-  // The NP logo, not the name: four letter shapes that trace in, and the sparkle.
   const overlay = page.locator("[data-intro-overlay]");
-  const logo = overlay.locator("[data-intro-logo]");
-  await expect(logo).toBeVisible();
-  await expect(logo.locator(".intro-logo-outline [data-letter]")).toHaveCount(4);
-  await expect(logo.locator("[data-sparkle]")).toHaveCount(1);
+  const readout = overlay.locator("[data-intro-readout]");
+  await expect(readout).toBeVisible();
   await expect(overlay).not.toContainText(site.name, { ignoreCase: true });
 
   const opacity = (locator: ReturnType<Page["locator"]>) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
@@ -1136,39 +1133,27 @@ test("loading screen: the NP logo (not the name) traces in big and centred while
         }
       }
     }, ms);
-  // Together: the logo traces in while the data prints, and Access Granted hasn't landed yet.
-  const readout = overlay.locator("[data-intro-readout]");
+  // The rows print first; Access Granted hasn't landed yet.
   await seekIntro(1500);
-  expect(await opacity(logo.locator(".intro-logo-outline path").first()), "logo tracing").toBeGreaterThan(0.9);
   expect(await opacity(readout.locator(".boot-row").first()), "data printing").toBeGreaterThan(0.9);
   expect(await opacity(overlay.locator(".intro-granted")), "Access Granted not yet").toBeLessThan(0.1);
 
-  // Then Access Granted lands with the logo lit, centred and large, clear of the status line and the data.
+  // Then Access Granted lands, with the boot process centred on the screen.
   await seekIntro(2300);
   // Read in one step, so nothing on the page can run in between.
   const at = await page.evaluate(() => {
     const q = (selector: string) => document.querySelector(`[data-intro-overlay] ${selector}`)!;
-    const rect = (selector: string) => q(selector).getBoundingClientRect().toJSON() as DOMRect;
-    const opacityOf = (selector: string) => Number(getComputedStyle(q(selector)).opacity);
     return {
       state: document.documentElement.dataset.intro,
-      granted: opacityOf(".intro-granted"),
-      lit: opacityOf(".intro-logo-fill path"),
-      box: rect("[data-intro-logo]"),
-      status: rect("[data-intro-status]"),
-      data: rect("[data-intro-readout]"),
+      granted: Number(getComputedStyle(q(".intro-granted")).opacity),
+      box: q("[data-intro-readout]").getBoundingClientRect().toJSON() as DOMRect,
     };
   });
   expect(at.state, "still on screen at 2.3 seconds").toBe("play");
   expect(at.granted, "Access Granted shown").toBeGreaterThan(0.9);
-  expect(at.lit, "logo lit").toBeGreaterThan(0.9);
-  const { box, status, data } = at;
-  expect(Math.abs(box.x + box.width / 2 - 720), "centred across").toBeLessThan(1440 * 0.02);
-  const spaceMiddle = (status.y + status.height + data.y) / 2;
-  expect(Math.abs(box.y + box.height / 2 - spaceMiddle), "centred between the status line and the data").toBeLessThan(900 * 0.03);
-  expect(box.y, "below the status line").toBeGreaterThanOrEqual(status.y + status.height);
-  expect(box.y + box.height, "above the data").toBeLessThanOrEqual(data.y);
-  expect(box.height, "large").toBeGreaterThanOrEqual(900 * 0.4);
+  const { box } = at;
+  expect(Math.abs(box.x + box.width / 2 - 720), "centred across").toBeLessThan(1440 * 0.03);
+  expect(Math.abs(box.y + box.height / 2 - 450), "centred down").toBeLessThan(900 * 0.03);
   expect(box.x, "fits the screen").toBeGreaterThanOrEqual(0);
   expect(box.x + box.width, "fits the screen").toBeLessThanOrEqual(1440);
   await seekIntro("play");

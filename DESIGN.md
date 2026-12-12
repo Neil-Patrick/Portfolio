@@ -306,17 +306,10 @@ Motion, driven by `data-phase` (`off` / `on` / `glitch`):
 - **Reduced motion:** the real photo shows at once and flips are instant.
 
 ### Loading Screen
-Kept: the CRT boot sequence on a full load of Home, re-tinted to the charcoal canvas. Never plays with reduced motion. About 3.5 seconds, one act after the CRT power-on, every animation at its natural speed:
-- **The NP logo,** centred and large in the space between the status line and the data (`IntroLogo.tsx`, `--spacing-intro-logo: min(42svh, 60vw)`), traces in and ignites.
-- **The data,** at the same time, as a compact readout at the bottom-left: the progress bar and the system check with real counts.
-- **"Access Granted"** lands as the logo glitches and its sparkle spins in. Then the logo flickers and stays lit, so the CRT power-off squashes the whole screen into a bright line and a dot, like a TV switching off, and the page appears.
-
-How the logo plays:
-- **Trace:** each letter's outline traces in teal, one after another (left stem, diagonal, right stem, P).
-- **Ignite:** the letters ignite solid with a flicker, and the outlines dim to a glow.
-- **Glitch:** two sliced teal copies glitch over it as it settles.
-- **Scanlines:** faint scanlines run over its shape.
-- **Sparkle:** it spins in last with a flash ring and keeps pulsing.
+Kept: the CRT boot sequence on a full load of Home, re-tinted to the charcoal canvas. Never plays with reduced motion. About 3.5 seconds, the boot process alone (no logo), centred on the screen:
+- **"Establishing Connection"** with a blinking cursor at the top-left.
+- **The boot process,** centred: the progress bar, then the system check with real counts (Projects, Certifications, Technologies, Status, and Assets, which turns Ready once the preload is done), then "Access Granted".
+- **The CRT power-off** then squashes it into a bright line and a dot, like a TV switching off, and the page appears.
 
 ## Do's and Don'ts
 
